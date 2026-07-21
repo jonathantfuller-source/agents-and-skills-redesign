@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Module 8 · Calling External Systems · Agents & Skills</title>
+<meta name="description" content="MCP servers and CLIs: how an agent reaches past its own context into real systems, data, and actions." />
+<link rel="stylesheet" href="../vendor/lenis.css" />
+<link rel="stylesheet" href="../assets/css/base.css" />
+<link rel="stylesheet" href="../assets/css/module.css" />
+</head>
+<body data-module="06-reaching-out">
+<div class="progressbar"><i id="progressFill"></i></div>
+
+<header class="nav" id="nav">
+  <div class="nav__inner">
+    <a class="nav__brand" href="../index.html" aria-label="Agents and Skills home">
+      <i class="glyph" data-lucide="app-window" aria-hidden="true"></i>
+      <span>Agents&nbsp;&amp;&nbsp;Skills</span>
+    </a>
+    <nav class="nav__links" aria-label="Primary">
+      <a href="../index.html">Home</a>
+      <a class="nav__cta" href="09-review.html">Next&nbsp;→</a>
+    </nav>
+  </div>
+</header>
+
+<div class="mpage"><div class="mlayout">
+  <aside class="side">
+    <div class="side__tocsec">
+      <div class="side__label">On this page</div>
+      <ul class="side__toc" id="sideToc"></ul>
+    </div>
+    <button class="side__coursetoggle" id="courseToggle" type="button" aria-expanded="false" aria-controls="sideMods">
+      <span class="side__label">Course</span>
+      <i data-lucide="menu" aria-hidden="true"></i>
+    </button>
+    <ul class="side__modnav" id="sideMods"></ul>
+  </aside>
+
+  <article class="content">
+    <header class="mhead">
+      <div class="mhead__tag"><b>Module 8</b> · External Callout</div>
+      <h1>Calling External Systems</h1>
+      <p class="mhead__sub">The four primitives shape what an agent <em>knows</em> and <em>does</em> inside its own world. But an agent is only as useful as what it can <em>touch</em>. Two mechanisms extend its reach into real systems: <strong>CLIs</strong><span class="infotip" data-infotip><button class="infotip__btn" type="button" aria-expanded="false" aria-label="Explain CLI"><i data-lucide="info" aria-hidden="true"></i></button><span class="infotip__pop" role="tooltip"><b>CLI:</b> short for command-line interface, a tool you control by typing commands.</span></span> and <strong>MCP servers</strong>.</p>
+      <div class="mhead__facts"><span id="factMin">8 min read</span></div>
+    </header>
+
+    <!-- 6.1 -->
+    <section class="lesson" id="l-reach" data-toc="Accessing external systems">
+      <p class="lesson__k">Lesson 8.1</p>
+      <h2>Accessing external systems</h2>
+      <p>Skills, subagents, commands, and hooks are all about the agent's <em>behavior</em>: what it knows, how it's structured, when work fires. None of them, on their own, let the agent do a single thing outside the conversation. Left alone, a capable agent can reason brilliantly about your Jira ticket and still be unable to <em>read</em> it.</p>
+      <p>External callout is the other axis. A tool the agent can call is a hand it can extend into a real system: to query a database, open a pull request, post a comment, deploy metadata. There are two ways to hand it one, and the difference is mostly about how much machinery you want.</p>
+
+      <div class="callout callout--key">
+        <div class="callout__ic"><i data-lucide="git-compare" aria-hidden="true"></i></div>
+        <div>
+          <span class="callout__lab">The two mechanisms</span>
+          <p><b>A CLI</b>: any command-line tool the agent can run in its shell. Zero integration: if it runs in a terminal, the agent can drive it.<br />
+             <b>An MCP server</b>: a program that exposes a typed set of tools over a shared protocol, so the agent calls them like native functions.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6.2 -->
+    <section class="lesson" id="l-demo" data-toc="External Call">
+      <p class="lesson__k">Lesson 8.2</p>
+      <h2>External Call</h2>
+      <p>Same request, two agents. One has no way out of the chat window; the other has the <code>jira</code> CLI on its path. Watch where each one ends up.</p>
+
+      <div class="vs" data-vs>
+        <div class="vs__prompt">
+          <span class="vs__promptlab">User</span>
+          <span class="vs__prompttxt">“Post the QA results and screenshots to ticket ACME-1420.”</span>
+          <button class="vs__run" type="button" data-vs-run>▶ Run it</button>
+        </div>
+
+        <div class="vs__lanes">
+          <!-- WITHOUT -->
+          <div class="vs__lane vs__lane--no">
+            <div class="vs__lanehead"><span class="vs__dot"></span>Without CLI access</div>
+            <div class="vs__ctx" data-ctx-no>
+              <span class="vs__ctxlab">Tools available</span>
+              <div class="vs__ctxbars">
+                <span class="vs__ctxbar" style="--w:100%">Chat + local file edits only</span>
+              </div>
+            </div>
+            <ol class="vs__steps">
+              <li class="vs__step" data-step="1"><b>Request arrives.</b> The agent knows exactly what a good QA comment looks like.</li>
+              <li class="vs__step" data-step="2"><b>Drafts it beautifully.</b> Formatted results, a checklist, links to the screenshots on disk.</li>
+              <li class="vs__step" data-step="3"><b>Hits the wall.</b> It has no way to reach Jira; the ticket lives in a system it can't touch.</li>
+              <li class="vs__step" data-step="4"><b>Hands it back to you.</b> “Here's the comment. Paste it into ACME-1420 yourself.”</li>
+            </ol>
+            <div class="vs__verdict vs__verdict--no">Smart, and still stuck. The last mile is manual because the agent can't act outside the chat.</div>
+          </div>
+
+          <!-- WITH -->
+          <div class="vs__lane vs__lane--yes">
+            <div class="vs__lanehead"><span class="vs__dot"></span>With the <code>jira</code> CLI</div>
+            <div class="vs__ctx" data-ctx-yes>
+              <span class="vs__ctxlab">Tools available</span>
+              <div class="vs__ctxbars">
+                <span class="vs__ctxbar vs__ctxbar--t1" style="--w:70%">Shell (Bash)</span>
+                <span class="vs__ctxbar vs__ctxbar--t2" data-ctx-load style="--w:70%">jira CLI, authenticated</span>
+              </div>
+            </div>
+            <ol class="vs__steps">
+              <li class="vs__step" data-step="1"><b>Request arrives.</b> The agent has a shell, and <code>jira</code> is on the path.</li>
+              <li class="vs__step" data-step="2" data-ctx-trigger><b>Confirms access.</b> Runs <code>jira me</code>; it's authenticated as you, so it can act on the real ticket.</li>
+              <li class="vs__step" data-step="3" data-ctx-trigger><b>Creates the comment and attaches it by</b> running <code>jira attach</code>.</li>
+              <li class="vs__step" data-step="4"><b>Reports back.</b> “Posted to ACME-1420. Here's the link.” Done, no copy-paste.</li>
+            </ol>
+            <div class="vs__verdict vs__verdict--yes">The capability already existed as a command. The external callout just let the agent pull the trigger.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout">
+        <div class="callout__ic"><i data-lucide="arrow-up" aria-hidden="true"></i></div>
+        <div><p>Notice what carried the reach: not new model training, not a plugin: a CLI that was already installed and logged in. Whatever <em>you</em> can do from a terminal, the agent can do too.</p></div>
+      </div>
+    </section>
+
+    <!-- 6.3 -->
+    <section class="lesson" id="l-cli" data-toc="CLIs: the shell you already have">
+      <p class="lesson__k">Lesson 8.3</p>
+      <h2>CLIs: the shell you already have</h2>
+      <p>The agent runs in an environment with a shell. That means every command-line tool on that machine is, in effect, a capability, no wiring required. <code>gh</code> reaches GitHub, <code>sf</code> reaches a Salesforce org, <code>jira</code> reaches your backlog, <code>psql</code> reaches a database. Install it, log in once, and the agent gains more external access.</p>
+      <p>This is where reach meets the primitives you already know. A <strong>skill</strong> rarely adds a new capability itself; more often it just documents <em>how</em> to drive a CLI the agent already has: which command, in what order, with which flags.</p>
+
+      <div class="walk" data-walk>
+        <div class="code walk__code">
+          <div class="code__bar"><span></span><span></span><span></span></div>
+<pre><code><span class="ln" data-note="1"><span class="c-com"># jira-qa-update/SKILL.md: the how-to for a CLI the agent already has</span></span>
+<span class="ln" data-note="2">1. Confirm the CLI is authenticated: <span class="c-cmd">jira me</span></span>
+<span class="ln" data-note="3">2. Post the results comment: <span class="c-cmd">jira comment &lt;KEY&gt; --body "…"</span></span>
+<span class="ln" data-note="4">3. Attach the screenshots: <span class="c-cmd">jira attach &lt;KEY&gt; ./shots/*.png</span></span></code></pre>
+        </div>
+        <p class="walk__hint">↑ Tap the numbered lines.</p>
+        <div class="walk__notes">
+          <div class="walk__note" data-note="1"><span class="b">1</span><div>The skill carries <em>no</em> new power: the <code>jira</code> CLI is the reach. The skill is the knowledge of how to use it well.</div></div>
+          <div class="walk__note" data-note="2"><span class="b">2</span><div>Check the reach first. A quick auth probe fails loudly and early, instead of halfway through a multi-step action.</div></div>
+          <div class="walk__note" data-note="3"><span class="b">3</span><div>Each step is a plain command. The agent fills in the real values and runs it in the shell, same as you would.</div></div>
+          <div class="walk__note" data-note="4"><span class="b">4</span><div>Because it's just the shell, the agent composes tools freely: globbing files, piping output, chaining commands.</div></div>
+        </div>
+      </div>
+
+      <div class="callout">
+        <div class="callout__ic"><i data-lucide="zap" aria-hidden="true"></i></div>
+        <div><p><b>Reach for a CLI when</b> the capability already exists as a command and you just want the agent to run it. It's the fastest path: often the whole integration is one skill documenting the commands.</p></div>
+      </div>
+    </section>
+
+    <!-- 6.4 -->
+    <section class="lesson" id="l-approve" data-toc="Approving CLI commands">
+      <p class="lesson__k">Lesson 8.4 · Interactive</p>
+      <h2>Approving what it runs</h2>
+      <p>An external callout through a CLI is powerful precisely because it's the <em>real</em> shell, the same one where <code>rm -rf</code> means what it says. So most agent tools don't just run whatever they like. Before executing a shell command, the agent pauses and shows you the exact line, and you decide: <strong>allow it once</strong>, <strong>always allow</strong> that kind, or <strong>deny</strong> it.</p>
+
+      <div class="code">
+        <div class="code__bar"><span></span><span></span><span></span></div>
+<pre><code><span class="c-com"># The agent wants to run a command in your shell:</span>
+  <span class="c-cmd">rm -rf ./build</span>
+
+  <span class="c-str">[a]</span> Allow once   <span class="c-str">[A]</span> Always allow   <span class="c-str">[d]</span> Deny</code></pre>
+      </div>
+
+      <p>That prompt is your safety layer, but it only helps if you can read the command well enough to answer. A read-only <code>ls</code> is nothing to fear; an <code>rm -rf</code><span class="infotip" data-infotip><button class="infotip__btn" type="button" aria-expanded="false" aria-label="Explain rm -rf in plain English"><i data-lucide="info" aria-hidden="true"></i></button><span class="infotip__pop" role="tooltip"><b>New to the shell? Here's what it does.</b> <code>rm</code> deletes. <code>-r</code> is "recursive": go into a folder and delete everything inside it, subfolders included. <code>-f</code> is "force": don't ask "are you sure?" before each delete. Together, <code>rm -rf</code> permanently removes whatever files you point it at, with no confirmation and no undo, which is why it's worth a second look before you approve it.</span></span> with a wildcard<span class="infotip" data-infotip><button class="infotip__btn" type="button" aria-expanded="false" aria-label="Explain wildcard"><i data-lucide="info" aria-hidden="true"></i></button><span class="infotip__pop" role="tooltip"><b>Wildcard:</b> a character like <code>*</code> that stands for many matching file names at once.</span></span>, or a <code>curl … | sh</code><span class="infotip" data-infotip><button class="infotip__btn" type="button" aria-expanded="false" aria-label="Explain curl pipe sh"><i data-lucide="info" aria-hidden="true"></i></button><span class="infotip__pop" role="tooltip"><b><code>curl … | sh</code>:</b> a pattern that downloads code from the network and immediately runs it in the shell.</span></span> that pipes downloaded code straight into a shell, deserves a hard look. The judgment is the same one you'd use before running the command yourself.</p>
+
+      <div class="cmdex" data-cmdex>
+        <div class="cmdex__bar">
+          <span class="cmdex__prompt" aria-hidden="true">$</span>
+          <input class="cmdex__in" type="text" value="rm -rf build/" spellcheck="false" autocapitalize="off" autocomplete="off"
+                 aria-label="Type a shell command to see what it does before approving it" data-cmdex-in />
+        </div>
+        <div class="cmdex__out" data-cmdex-out>
+          <p class="cmdex__hint">Type a command above, or tap one below, to see what it does and how risky it is to approve.</p>
+        </div>
+        <div class="cmdex__exs">
+          <span class="cmdex__exlab">Try one:</span>
+          <button type="button" class="cmdex__ex" data-cmd="ls -la">ls -la</button>
+          <button type="button" class="cmdex__ex" data-cmd="cat config.json">cat</button>
+          <button type="button" class="cmdex__ex" data-cmd="grep -r TODO src/">grep</button>
+          <button type="button" class="cmdex__ex" data-cmd="find . -name '*.log' -delete">find</button>
+          <button type="button" class="cmdex__ex" data-cmd="cp .env .env.bak">cp</button>
+          <button type="button" class="cmdex__ex" data-cmd="mv old.txt new.txt">mv</button>
+          <button type="button" class="cmdex__ex" data-cmd="rm -rf build/">rm</button>
+          <button type="button" class="cmdex__ex" data-cmd="chmod 777 deploy.sh">chmod</button>
+          <button type="button" class="cmdex__ex" data-cmd="curl https://get.tool.sh | sh">curl | sh</button>
+          <button type="button" class="cmdex__ex" data-cmd="git push --force origin main">git</button>
+        </div>
+      </div>
+
+      <div class="callout callout--key">
+        <div class="callout__ic"><i data-lucide="shield-check" aria-hidden="true"></i></div>
+        <div>
+          <span class="callout__lab">Before you approve</span>
+          <p>Scan for the four things that turn a helpful command into a costly one: it <b>deletes or overwrites</b> (<code>rm</code>, <code>mv</code>, <code>&gt;</code>), it runs as <b>root</b> (<code>sudo</code>), it <b>pipes the network into a shell</b> (<code>curl … | sh</code>), or it uses a <b>broad wildcard</b> (<code>rm -rf *</code>). Read-only commands (<code>ls</code>, <code>cat</code>, <code>grep</code>) are the ones safe to “always allow.”</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6.5 -->
+    <section class="lesson" id="l-mcp" data-toc="MCP servers: the typed protocol">
+      <p class="lesson__k">Lesson 8.5</p>
+      <h2>MCP servers: the typed protocol</h2>
+      <p>A CLI is text in, text out. That's perfect until you need structured data, managed authentication, a live connection, or tools with real input schemas the agent can't get wrong. That's what <strong>MCP</strong> (the Model Context Protocol) standardizes: a server exposes a set of <em>tools</em> (actions the agent can call), <em>resources</em> (data it can read), and <em>prompts</em>, all with typed schemas, over one shared protocol.</p>
+      <p>You connect one by declaring it in config. From then on its tools appear to the agent as first-class functions: described, validated, and callable by name, no shell parsing in between.</p>
+
+      <div class="code">
+        <div class="code__bar"><span></span><span></span><span></span></div>
+<pre><code><span class="c-com">// .mcp.json: declare a server; its tools become callable</span>
+{
+  <span class="c-str">"mcpServers"</span>: {
+    <span class="c-str">"github"</span>: {
+      <span class="c-str">"command"</span>: <span class="c-str">"npx"</span>,
+      <span class="c-str">"args"</span>: [<span class="c-str">"-y"</span>, <span class="c-str">"@modelcontextprotocol/server-github"</span>],
+      <span class="c-str">"env"</span>: { <span class="c-str">"GITHUB_TOKEN"</span>: <span class="c-str">"\${GITHUB_TOKEN}"</span> }
+    }
+  }
+}
+<span class="c-com"># now the agent can call tools like create_pull_request(...)</span>
+<span class="c-com"># with a typed schema, no flag-parsing, no guessing.</span></code></pre>
+      </div>
+
+      <p>The trade is machinery for structure. An MCP server is more to set up than dropping a binary on the path, but you get typed tools, centralized auth, and an integration you can reuse across every agent and host that speaks the protocol, instead of re-teaching CLI incantations each time.</p>
+
+      <div class="callout">
+        <div class="callout__ic"><i data-lucide="plug" aria-hidden="true"></i></div>
+        <div><p><b>Reach for an MCP server when</b> you need structured/typed tools, managed auth, a service with no good CLI, or the <em>same</em> integration shared across many agents. It's the durable option when the external callout becomes infrastructure.</p></div>
+      </div>
+    </section>
+
+    <!-- 6.5 -->
+    <section class="lesson" id="l-mcp-trace" data-toc="An MCP call, step by step">
+      <p class="lesson__k">Lesson 8.6 · Interactive</p>
+      <h2>An MCP call, end to end</h2>
+      <p>The config is just the setup. This is what happens on a single turn: follow one request as it travels from plain English, through the agent's <em>choice</em> of tool, out to the GitHub MCP server, and back again as a sentence you can read. Six steps: press the button and watch each one land.</p>
+
+      <div class="trace" data-trace>
+        <div class="trace__prompt">
+          <span class="trace__promptlab">User</span>
+          <span class="trace__prompttxt">“Add the QA results as a comment on GitHub issue #1420.”</span>
+          <button class="trace__run" type="button" data-trace-run>▶ Trace the call</button>
+        </div>
+
+        <ol class="trace__flow">
+          <li class="trace__step" data-step="1">
+            <div class="trace__rail"><span class="trace__node"><i data-lucide="message-square" aria-hidden="true"></i></span></div>
+            <div class="trace__body">
+              <span class="trace__role">1 · The request</span>
+              <p class="trace__lede">The user asks in plain language: no tool named, no arguments, just intent. Nothing here says <em>how</em> to do it.</p>
+            </div>
+          </li>
+
+          <li class="trace__step" data-step="2">
+            <div class="trace__rail"><span class="trace__node"><i data-lucide="brain" aria-hidden="true"></i></span></div>
+            <div class="trace__body">
+              <span class="trace__role">2 · The agent picks a tool</span>
+              <p class="trace__lede">The GitHub MCP server is connected, so its tools are already in view, each with a description and a typed schema. The agent matches the intent to the one that fits and rules out the rest.</p>
+              <div class="trace__pick">
+                <span class="trace__opt trace__opt--drop">create_pull_request</span>
+                <span class="trace__opt trace__opt--drop">list_issues</span>
+                <span class="trace__opt trace__opt--keep">add_issue_comment</span>
+              </div>
+            </div>
+          </li>
+
+          <li class="trace__step" data-step="3">
+            <div class="trace__rail"><span class="trace__node"><i data-lucide="arrow-right" aria-hidden="true"></i></span></div>
+            <div class="trace__body">
+              <span class="trace__role">3 · The call goes out</span>
+              <p class="trace__lede">It calls the tool by name and hands it a typed argument object. MCP validates that object against the schema <em>before</em> anything leaves: a missing field or wrong type fails right here, not halfway through.</p>
+              <div class="code trace__code">
+                <div class="code__bar"><span></span><span></span><span></span></div>
+<pre><code><span class="c-cmd">add_issue_comment</span>({
+  <span class="c-key">"owner"</span>: <span class="c-str">"acme"</span>,
+  <span class="c-key">"repo"</span>: <span class="c-str">"checkout-web"</span>,
+  <span class="c-key">"issue_number"</span>: 1420,
+  <span class="c-key">"body"</span>: <span class="c-str">"QA passed ✅: 48/48 Apex tests green, 0 regressions."</span>
+})</code></pre>
+              </div>
+            </div>
+          </li>
+
+          <li class="trace__step" data-step="4">
+            <div class="trace__rail"><span class="trace__node"><i data-lucide="server" aria-hidden="true"></i></span></div>
+            <div class="trace__body">
+              <span class="trace__role">4 · The server acts</span>
+              <p class="trace__lede">The part you never see: the server authenticates with the stored token, calls GitHub's REST API, and waits for the result.</p>
+              <div class="trace__wire" data-trace-work>
+                <span class="trace__wirelab">GitHub&nbsp;MCP&nbsp;server</span>
+                <code class="trace__wireop">POST /repos/acme/checkout-web/issues/1420/comments</code>
+                <span class="trace__spin" aria-hidden="true"></span>
+                <span class="trace__done" aria-hidden="true"><i data-lucide="check" aria-hidden="true"></i></span>
+              </div>
+            </div>
+          </li>
+
+          <li class="trace__step" data-step="5">
+            <div class="trace__rail"><span class="trace__node"><i data-lucide="braces" aria-hidden="true"></i></span></div>
+            <div class="trace__body">
+              <span class="trace__role">5 · The typed response</span>
+              <p class="trace__lede">The tool returns structured data, not prose: fields the agent can read and act on, exactly as the schema promised.</p>
+              <div class="code trace__code">
+                <div class="code__bar"><span></span><span></span><span></span></div>
+<pre><code>{
+  <span class="c-key">"id"</span>: 2041887762,
+  <span class="c-key">"html_url"</span>: <span class="c-str">"https://github.com/acme/checkout-web/issues/1420#issuecomment-2041887762"</span>,
+  <span class="c-key">"created_at"</span>: <span class="c-str">"2026-07-01T14:22:09Z"</span>,
+  <span class="c-key">"user"</span>: { <span class="c-key">"login"</span>: <span class="c-str">"qa-bot"</span> }
+}</code></pre>
+              </div>
+            </div>
+          </li>
+
+          <li class="trace__step" data-step="6">
+            <div class="trace__rail"><span class="trace__node"><i data-lucide="message-square" aria-hidden="true"></i></span></div>
+            <div class="trace__body">
+              <span class="trace__role">6 · Back in plain English</span>
+              <p class="trace__lede">The agent reads the fields it cares about (the URL, the timestamp) and turns them back into a sentence. The whole round trip is invisible to the user; only the outcome shows.</p>
+              <div class="trace__reply">
+                <span class="trace__replylab">Agent</span>
+                <p>Done, posted the QA summary to issue #1420 at 2:22 PM. <a class="inline" href="#l-mcp-trace">View the comment ↗</a></p>
+              </div>
+            </div>
+          </li>
+        </ol>
+      </div>
+
+      <div class="callout">
+        <div class="callout__ic"><i data-lucide="repeat" aria-hidden="true"></i></div>
+        <div><p>That's the whole loop: <b>intent → tool choice → typed call → the server acts → typed result → plain English</b>. The schema is what makes the middle reliable: the agent never parses text or guesses a flag; it fills named fields and reads named fields back.</p></div>
+      </div>
+    </section>
+
+    <!-- 6.7 -->
+    <section class="lesson" id="l-choose" data-toc="Choosing, and combining">
+      <p class="lesson__k">Lesson 8.7</p>
+      <h2>Choosing, and combining</h2>
+      <p>The two aren't rivals; they sit at different points on the same effort/durability curve, and they layer with the primitives from the rest of the course.</p>
+      <ul class="read">
+        <li><b>Start with a CLI.</b> If a command already does the job, that's your reach. A skill wraps it with the know-how.</li>
+        <li><b>Graduate to MCP</b> when the CLI's text interface starts to fray: brittle parsing, awkward auth, or the same integration copied into five projects.</li>
+        <li><b>Wrap either in a skill</b> so the <em>how</em> is captured once. The external callout is the raw capability; the skill is the procedure.</li>
+        <li><b>Isolate a noisy one in a subagent</b> (e.g. a broad database survey) so its output never floods your main window.</li>
+      </ul>
+
+      <div class="callout callout--key">
+        <div class="callout__ic"><i data-lucide="layers" aria-hidden="true"></i></div>
+        <div>
+          <span class="callout__lab">The whole picture</span>
+          <p>Primitives shape the agent's <b>behavior</b>; reach connects it to the <b>world</b>. A skill documents which <em>CLI</em> or <em>MCP tool</em> to call; a subagent isolates a heavy call; a hook can guarantee one fires. Behavior and reach, working together.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6.6 check -->
+    <section class="lesson" id="l-check6" data-toc="Check your understanding">
+      <p class="lesson__k">Check</p>
+      <h2>Check your understanding</h2>
+
+      <div class="quiz quiz--dark" data-answer="1" data-explain="A CLI already on the path is instant reach: the agent runs it in its shell, and a skill just documents the commands.">
+        <p class="quiz__q">There's a well-maintained CLI that already does what you need, and you just want the agent to run it. What's the lightest way to give it that reach?</p>
+        <div class="quiz__opts">
+          <button data-opt data-explain="Building an MCP server is real machinery: overkill when a working command already exists.">Build an MCP server that wraps the CLI</button>
+          <button data-opt data-explain="Correct: the CLI on the path is the reach; a skill documenting the commands is all the extra you need.">Let the agent run the CLI, and add a skill for the how-to</button>
+          <button data-opt data-explain="Model training has nothing to do with reach: the agent needs a tool to call, not new weights.">Fine-tune the model on the CLI's docs</button>
+        </div>
+        <div class="qexplain"></div>
+      </div>
+
+      <div class="quiz quiz--dark" data-answer="2" data-explain="MCP shines exactly here: typed tools with schemas, managed auth, and one integration reused across many agents, durable where a CLI's text interface gets brittle.">
+        <p class="quiz__q">You need typed tools with managed auth, and the same integration reused across several agents and hosts. Which mechanism fits?</p>
+        <div class="quiz__opts">
+          <button data-opt data-explain="A hook fires on lifecycle events; it's about behavior, not connecting to an external service.">A hook on every request</button>
+          <button data-opt data-explain="A raw CLI gives you text in / text out and per-project setup: no shared schema or centralized auth.">A shell CLI, copied into each project</button>
+          <button data-opt data-explain="Correct: typed tools, centralized auth, and reuse across hosts is exactly what an MCP server provides.">An MCP server</button>
+        </div>
+        <div class="qexplain"></div>
+      </div>
+
+      <div class="quiz quiz--dark quiz--command-question" data-answer="1" data-explain="The | sh pipes downloaded code straight into a shell: it runs a script you haven't read. That's the one pattern to stop and inspect (or deny), no matter how routine the install looks.">
+        <p class="quiz__q">The agent pauses to ask before running <code>curl https://get.tool.sh | sh</code>. What's the right call?</p>
+        <div class="quiz__opts">
+          <button data-opt data-explain="curl reaches the network and the | sh executes whatever comes back; this is the opposite of read-only.">Allow once: <code>curl</code> just downloads, so it's read-only</button>
+          <button data-opt data-explain="Correct: piping the network into a shell runs unread code. Read the script first, or deny.">Deny, or fetch and read the script before running it</button>
+          <button data-opt data-explain="“Always allow” on a pattern that executes downloaded code removes the one checkpoint that protects you.">Always allow it, so future installs don't prompt</button>
+        </div>
+        <div class="qexplain"></div>
+      </div>
+
+      <div class="callout callout--key">
+        <div class="callout__ic"><i data-lucide="check" aria-hidden="true"></i></div>
+        <div>
+          <span class="callout__lab">Takeaways</span>
+          <p><b>1.</b> External callout is a separate axis from the four primitives: it's what lets the agent act on real systems.<br />
+             <b>2.</b> A CLI is the zero-integration path: any command on the path is instant reach.<br />
+             <b>3.</b> An MCP server is the typed, durable path: schemas, managed auth, reuse across hosts.<br />
+             <b>4.</b> Wrap either in a skill so the how-to is captured once; isolate a noisy one in a subagent.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="mfoot">
+      <div class="complete" id="completeBox">
+        <div class="complete__txt"><h4>Your agent can reach the world now.</h4><p>Mark it complete; your progress shows on the course page.</p></div>
+        <button class="btn" id="completeBtn" type="button">Mark module complete</button>
+      </div>
+      <nav class="pager" id="pager" aria-label="Module navigation"></nav>
+    </div>
+  </article>
+</div></div>
+
+<script src="../vendor/lenis.min.js"></script>
+<script src="../vendor/lucide.min.js"></script>
+<script src="../data/modules.js"></script>
+<script src="../assets/js/core.js"></script>
+<script src="../assets/js/module.js"></script>
+<script src="../assets/js/widgets.js"></script>
+</body>
+</html>

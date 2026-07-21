@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Module 1 · What Is an Agent? · Agents & Skills</title>
+<meta name="description" content="A model in a loop with tools: what it can do, why access is dangerous, and why it's never quite predictable." />
+<link rel="stylesheet" href="../vendor/lenis.css" />
+<link rel="stylesheet" href="../assets/css/base.css" />
+<link rel="stylesheet" href="../assets/css/module.css" />
+</head>
+<body data-module="00-what-is-an-agent">
+<div class="progressbar"><i id="progressFill"></i></div>
+
+<header class="nav" id="nav">
+  <div class="nav__inner">
+    <a class="nav__brand" href="../index.html" aria-label="Agents and Skills home">
+      <i class="glyph" data-lucide="app-window" aria-hidden="true"></i>
+      <span>Agents&nbsp;&amp;&nbsp;Skills</span>
+    </a>
+    <nav class="nav__links" aria-label="Primary">
+      <a href="../index.html">Home</a>
+      <a class="nav__cta" href="01-mental-model.html">Next&nbsp;→</a>
+    </nav>
+  </div>
+</header>
+
+<div class="mpage"><div class="mlayout">
+  <aside class="side">
+    <div class="side__tocsec">
+      <div class="side__label">On this page</div>
+      <ul class="side__toc" id="sideToc"></ul>
+    </div>
+    <button class="side__coursetoggle" id="courseToggle" type="button" aria-expanded="false" aria-controls="sideMods">
+      <span class="side__label">Course</span>
+      <i data-lucide="menu" aria-hidden="true"></i>
+    </button>
+    <ul class="side__modnav" id="sideMods"></ul>
+  </aside>
+
+  <article class="content">
+    <header class="mhead">
+      <div class="mhead__tag"><b>Module 1</b> · Foundations</div>
+      <h1>What Is an Agent?</h1>
+      <p class="mhead__sub">At its core, an agent is a large language model (LLM) given external system tools and placed in a cycle of thinking, acting, and checking its work called a “loop.”</p>
+      <div class="mhead__facts">
+        <span id="factMin">7 min read</span>
+      </div>
+    </header>
+
+    <!-- 1.1 -->
+    <section class="lesson" id="l-what" data-toc="A model in a loop">
+      <p class="lesson__k">Lesson 1.1</p>
+      <h2>A model in a loop, with tools</h2>
+      <p>A plain language model<span class="infotip" data-infotip><button class="infotip__btn" type="button" aria-expanded="false" aria-label="Explain plain language model"><i data-lucide="info" aria-hidden="true"></i></button><span class="infotip__pop" role="tooltip"><b>Plain language model:</b> an LLM used only for text replies, without tools or file access. Think a basic chat assistant, autocomplete, or a writing helper before it can browse, run code, or edit files.</span></span> does one thing: you give it text, it predicts text back. Useful, but it's a closed room: it can't read your files, run a command, or check anything in the real world. It only talks.</p>
+      <p>An <strong>agent</strong> is that same model with two things added around it:</p>
+      <ul>
+        <li><strong>Tools</strong>, concrete actions it's allowed to take: read a file, run a script<span class="infotip" data-infotip><button class="infotip__btn" type="button" aria-expanded="false" aria-label="Explain script"><i data-lucide="info" aria-hidden="true"></i></button><span class="infotip__pop" role="tooltip"><b>Script:</b> a small program or saved set of instructions a computer can run automatically.</span></span>, search the web, query a database<span class="infotip" data-infotip><button class="infotip__btn" type="button" aria-expanded="false" aria-label="Explain query a database"><i data-lucide="info" aria-hidden="true"></i></button><span class="infotip__pop" role="tooltip"><b>Query a database:</b> ask a structured store of data for specific information and get matching results back.</span></span>, edit code, create a file.</li>
+        <li><strong>A loop</strong>: after every action, the result comes back to the model, which decides what to do <em>next</em>. It keeps going (act, observe, decide, act again) until the goal is met.</li>
+      </ul>
+
+      <p>Zoomed all the way out, the loop looks like this. Send the message below to watch it turn.</p>
+
+      <div class="loop loop--module-one-compact" data-loop>
+        <form class="loop__prompt" data-loop-form>
+          <span class="loop__promptlab">User</span>
+          <input class="loop__input" type="text" data-loop-input value="Fix the bug in the signup form." aria-label="Message to send the agent" />
+          <button class="loop__send" type="submit" data-loop-send>Send</button>
+        </form>
+        <div class="loop__flow" role="list" aria-label="Agent loop stages">
+          <div class="loop__step loop__step--input" data-node="input" role="listitem">
+            <span class="loop__node"><i data-lucide="message-square" aria-hidden="true"></i></span>
+            <div class="loop__body">
+              <span class="loop__role">User</span>
+              <p class="loop__lede">Sends a request in plain language.</p>
+            </div>
+          </div>
+          <div class="loop__step loop__step--process" data-node="process" role="listitem">
+            <span class="loop__node"><i data-lucide="brain" aria-hidden="true"></i></span>
+            <div class="loop__body">
+              <span class="loop__role">LLM</span>
+              <p class="loop__lede">Processes the request and everything it's learned so far, and decides what to do next.</p>
+            </div>
+          </div>
+          <div class="loop__step loop__step--act" data-node="act" role="listitem">
+            <span class="loop__node"><i data-lucide="zap" aria-hidden="true"></i></span>
+            <div class="loop__body">
+              <span class="loop__role">LLM</span>
+              <p class="loop__lede">Does something: calls <code class="loop__tool" data-loop-tool>read_file</code></p>
+            </div>
+          </div>
+          <div class="loop__step loop__step--decide" data-node="decide" role="listitem">
+            <span class="loop__node"><i data-lucide="scan-search" aria-hidden="true"></i></span>
+            <div class="loop__body">
+              <span class="loop__role">LLM</span>
+              <p class="loop__lede">Checks the result against the goal: is it actually done yet?</p>
+            </div>
+          </div>
+          <div class="loop__choice loop__choice--again loop__flag loop__flag--again" data-loop-flag="again" role="listitem">
+            <i data-lucide="repeat" aria-hidden="true"></i>
+            <span>Not yet — back to “processes”</span>
+          </div>
+          <div class="loop__choice loop__choice--done loop__flag loop__flag--done" data-loop-flag="done" role="listitem">
+            <i data-lucide="check" aria-hidden="true"></i>
+            <span>Goal met — moves on</span>
+          </div>
+          <div class="loop__step loop__step--respond" data-node="respond" role="listitem">
+            <span class="loop__node"><i data-lucide="send" aria-hidden="true"></i></span>
+            <div class="loop__body">
+              <span class="loop__role">LLM</span>
+              <p class="loop__lede">Takes the final action and then responds to the user. Loop complete.</p>
+            </div>
+          </div>
+          <svg class="loop__paths" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <g class="loop__paths-base">
+              <path d="M18 24 H47" />
+              <path d="M53 24 H82" />
+              <path d="M84 26 V43" />
+              <path d="M79 47 H57" />
+              <path d="M84 54 V62" />
+              <path d="M84 72 V83" />
+              <path d="M50 41 V28" />
+            </g>
+            <g class="loop__paths-progress">
+              <path class="loop__path loop__path--input-process" pathLength="1" d="M18 24 H47" />
+              <path class="loop__path loop__path--process-act" pathLength="1" d="M53 24 H82" />
+              <path class="loop__path loop__path--act-decide" pathLength="1" d="M84 26 V43" />
+              <path class="loop__path loop__path--decide-again" pathLength="1" d="M79 47 H57" />
+              <path class="loop__path loop__path--decide-done" pathLength="1" d="M84 54 V62" />
+              <path class="loop__path loop__path--done-respond" pathLength="1" d="M84 72 V83" />
+              <path class="loop__path loop__path--again-process" pathLength="1" d="M50 41 V28" />
+            </g>
+          </svg>
+        </div>
+      </div>
+      <p>That loop is the whole trick. A model that can only answer is a chatbot. A model that can <em>act, see what happened, and adjust</em> is an agent. It's the difference between someone describing how to fix a bug and someone actually opening the file and fixing it.</p>
+
+      <div class="callout callout--key">
+        <div class="callout__ic"><i data-lucide="repeat" aria-hidden="true"></i></div>
+        <div>
+          <span class="callout__lab">Fundamentals of an Agent</span>
+          <p><b>Agent = model + instructions + tools + a loop.</b> You are not programming it step by step. You give it a goal and a set of tools, and it decides the steps itself, one at a time, reacting to what it finds.</p>
+        </div>
+      </div>
+
+      
+    </section>
+
+    <!-- 1.2 -->
+    <section class="lesson" id="l-watch" data-toc="Watch one work">
+      <p class="lesson__k">Lesson 1.2</p>
+      <h2>Watch one work</h2>
+      <p>Here's a single, ordinary request handled by an agent. Notice that no one told it to read the file first, or to edit second; it <em>chose</em> that order by reacting to what each step returned. Press the button below to see it in action.</p>
+
+      <div class="trace" data-trace>
+        <div class="trace__prompt">
+          <span class="trace__promptlab">User</span>
+          <span class="trace__prompttxt">“The signup form lets you submit an empty email. Fix it.”</span>
+          <button class="trace__run" type="button" data-trace-run>▶ Watch it work</button>
+        </div>
+
+        <ol class="trace__flow">
+          <li class="trace__step" data-step="1">
+            <div class="trace__rail"><span class="trace__node"><i data-lucide="message-square" aria-hidden="true"></i></span></div>
+            <div class="trace__body">
+              <span class="trace__role">1 · The goal</span>
+              <p class="trace__lede">A goal in plain language. No file named, no line number, no instructions on <em>how</em>, just what "done" looks like.</p>
+            </div>
+          </li>
+
+          <li class="trace__step" data-step="2">
+            <div class="trace__rail"><span class="trace__node"><i data-lucide="brain" aria-hidden="true"></i></span></div>
+            <div class="trace__body">
+              <span class="trace__role">2 · It reasons</span>
+              <p class="trace__lede">"I can't fix what I can't see. First I need to find the form and read how it validates input."</p>
+            </div>
+          </li>
+
+          <li class="trace__step" data-step="3">
+            <div class="trace__rail"><span class="trace__node"><i data-lucide="file-search" aria-hidden="true"></i></span></div>
+            <div class="trace__body">
+              <span class="trace__role">3 · It acts: reads the file</span>
+              <p class="trace__lede">It calls a <b>read</b> tool. This is the loop reaching out of the closed room and into the actual project.</p>
+              <div class="trace__wire" data-trace-work>
+                <span class="trace__wirelab">read_file</span>
+                <code class="trace__wireop">src/SignupForm.jsx;</code>
+                <span class="trace__spin" aria-hidden="true"></span>
+                <span class="trace__done" aria-hidden="true"><i data-lucide="check" aria-hidden="true"></i></span>
+              </div>
+            </div>
+          </li>
+
+          <li class="trace__step" data-step="4">
+            <div class="trace__rail"><span class="trace__node"><i data-lucide="eye" aria-hidden="true"></i></span></div>
+            <div class="trace__body">
+              <span class="trace__role">4 · It observes</span>
+              <p class="trace__lede">The result comes back into the loop. Now it can see the cause: the submit handler checks the password but never checks the email.</p>
+              <div class="code trace__code">
+                <div class="code__bar"><span></span><span></span><span></span></div>
+<pre><code><span class="c-key">function</span> onSubmit() {
+  <span class="c-key">if</span> (!password) <span class="c-key">return</span> error(<span class="c-str">"Password required"</span>);
+  <span class="c-cmd">// no check for email …</span>
+  submit();
+}</code></pre>
+            </div>
+            </div>
+          </li>
+
+          <li class="trace__step" data-step="5">
+            <div class="trace__rail"><span class="trace__node"><i data-lucide="pencil" aria-hidden="true"></i></span></div>
+            <div class="trace__body">
+              <span class="trace__role">5 · It acts again: edits</span>
+              <p class="trace__lede">Same loop, new decision. Having seen the code, it now makes a targeted change, adding the missing guard by calling the <b>edit</b> tool.</p>
+              <div class="trace__wire" data-trace-work>
+                <span class="trace__wirelab">edit_file</span>
+                <code class="trace__wireop">+ if (!email) return error("Email required");</code>
+                <span class="trace__spin" aria-hidden="true"></span>
+                <span class="trace__done" aria-hidden="true"><i data-lucide="check" aria-hidden="true"></i></span>
+              </div>
+            </div>
+          </li>
+
+          <li class="trace__step" data-step="6">
+            <div class="trace__rail"><span class="trace__node"><i data-lucide="file-code" aria-hidden="true"></i></span></div>
+            <div class="trace__body">
+              <span class="trace__role">6 · The function is updated</span>
+              <p class="trace__lede">The edit lands in the file. The function now has the code necessary to require an email; the new line is highlighted.</p>
+              <div class="code trace__code">
+                <div class="code__bar"><span></span><span></span><span></span></div>
+<pre><code><span class="c-key">function</span> onSubmit() {
+  <span class="c-key">if</span> (!password) <span class="c-key">return</span> error(<span class="c-str">"Password required"</span>);
+<span class="c-add">  <span class="c-key">if</span> (!email) <span class="c-key">return</span> error(<span class="c-str">"Email required"</span>);</span>
+  submit();
+}</code></pre>
+              </div>
+            </div>
+          </li>
+
+          <li class="trace__step" data-step="7">
+            <div class="trace__rail"><span class="trace__node"><i data-lucide="check" aria-hidden="true"></i></span></div>
+            <div class="trace__body">
+              <span class="trace__role">7 · It reports back</span>
+              <div class="trace__reply">
+                <span class="trace__replylab">Agent</span>
+                <p>Fixed. <code>SignupForm.jsx</code> now rejects an empty email before submitting, matching the existing password check. Want me to add a test for it?</p>
+              </div>
+            </div>
+          </li>
+        </ol>
+      </div>
+
+      <p>Seven steps, two tool calls, one loop. The model supplied the <em>thinking</em>; the tools supplied the agent with the ability to <em>take action</em>; the loop tied them together so each action was informed by the last.</p>
+    </section>
+
+    <!-- 1.3 -->
+    <section class="lesson" id="l-power" data-toc="Powerful but dangerous">
+      <p class="lesson__k">Lesson 1.3</p>
+      <h2>Powerful but dangerous</h2>
+      <p>Because it can perform actions on your computer like you can, an agent's usefulness scales with the tools you give it. Hand it terminal access<span class="infotip" data-infotip><button class="infotip__btn" type="button" aria-expanded="false" aria-label="Explain terminal access"><i data-lucide="info" aria-hidden="true"></i></button><span class="infotip__pop" role="tooltip"><b>Terminal access:</b> permission to run typed commands on a computer through the command line.</span></span>, a code editor<span class="infotip" data-infotip><button class="infotip__btn" type="button" aria-expanded="false" aria-label="Explain code editor"><i data-lucide="info" aria-hidden="true"></i></button><span class="infotip__pop" role="tooltip"><b>Code editor:</b> an app for reading and changing code files.</span></span>, and network access and it can refactor<span class="infotip" data-infotip><button class="infotip__btn" type="button" aria-expanded="false" aria-label="Explain refactor"><i data-lucide="info" aria-hidden="true"></i></button><span class="infotip__pop" role="tooltip"><b>Refactor:</b> reorganize code without changing what it is supposed to do for the user.</span></span> a function, run a test suite, file a ticket.</p>
+      <p>But that same access is exactly what makes it dangerous. <strong>An agent can do anything its tools allow inside the sandbox<span class="infotip" data-infotip><button class="infotip__btn" type="button" aria-expanded="false" aria-label="Explain sandbox"><i data-lucide="info" aria-hidden="true"></i></button><span class="infotip__pop" role="tooltip"><b>Sandbox:</b> a restricted area that limits what the agent is allowed to read, change, or run.</span></span> your put around it, and it acts on its own reading of your intent, which is not always your actual intent.</strong> The blast radius of a mistake is precisely the set of tools and access you handed over.</p>
+
+      <div class="callout callout--warn">
+        <div class="callout__ic"><i data-lucide="alert-triangle" aria-hidden="true"></i></div>
+        <div>
+          <span class="callout__lab">Access is the risk</span>
+          <p>"Clean up the old files" against a broad shell<span class="infotip" data-infotip><button class="infotip__btn" type="button" aria-expanded="false" aria-label="Explain shell"><i data-lucide="info" aria-hidden="true"></i></button><span class="infotip__pop" role="tooltip"><b>Shell:</b> the command-line program that receives and runs typed commands.</span></span> tool can become <code>rm -rf</code><span class="infotip" data-infotip><button class="infotip__btn" type="button" aria-expanded="false" aria-label="Explain rm -rf in plain English"><i data-lucide="info" aria-hidden="true"></i></button><span class="infotip__pop" role="tooltip"><b>New to the shell? Here's what it does.</b> <code>rm</code> deletes. <code>-r</code> is "recursive": go into a folder and delete everything inside it, subfolders included. <code>-f</code> is "force": don't ask "are you sure?" before each delete. Together, <code>rm -rf</code> permanently removes whatever files you point it at, with no confirmation and no undo.</span></span> in the wrong directory. A database tool with write access<span class="infotip" data-infotip><button class="infotip__btn" type="button" aria-expanded="false" aria-label="Explain database tool with write access"><i data-lucide="info" aria-hidden="true"></i></button><span class="infotip__pop" role="tooltip"><b>Database tool with write access:</b> a tool allowed to change or delete stored data, not just read it.</span></span> can drop a table<span class="infotip" data-infotip><button class="infotip__btn" type="button" aria-expanded="false" aria-label="Explain drop a table"><i data-lucide="info" aria-hidden="true"></i></button><span class="infotip__pop" role="tooltip"><b>Drop a table:</b> delete an entire database table and the data stored inside it.</span></span> it only needed to read. The model isn't malicious; it's <em>literal</em>, and it moves fast. Give it the narrowest access that still lets it do the job, and keep a <strong>human in the loop</strong> for anything destructive or hard to undo.</p>
+        </div>
+      </div>
+
+      <div class="quiz quiz--dark" data-answer="1" data-explain="Least privilege: the agent only needs to read, so a read-only tool removes the entire class of accidental writes without limiting the task.">
+        <p class="quiz__q">An agent needs to summarize last quarter's orders from your production database. Which access do you grant?</p>
+        <p class="quiz__hint">Pick one. You'll get instant feedback.</p>
+        <div class="quiz__opts">
+          <button data-opt data-explain="Full read/write is far more than the task needs, and a single misread query could modify or delete live data.">Full read/write, so it won't get blocked mid-task</button>
+          <button data-opt data-explain="Right. Summarizing is a read. A read-only connection makes an accidental write impossible, not just unlikely.">Read-only access to the orders data it needs</button>
+          <button data-opt data-explain="Admin access maximizes the blast radius for a task that only ever needs to read a few tables, the opposite of least privilege.">Admin access, to be safe against permission errors</button>
+        </div>
+        <div class="qexplain"></div>
+      </div>
+    </section>
+
+    <!-- 1.4 -->
+    <section class="lesson" id="l-nondeterministic" data-toc="Non deterministic">
+      <p class="lesson__k">Lesson 1.4</p>
+      <h2>Non deterministic</h2>
+      <p>There's one more property that shapes everything you'll do with agents: they are <strong>non-deterministic</strong>. A normal program, given the same input, produces the same output every time. A large language model doesn't. Under the hood it predicts each next word from a distribution of possibilities, so the same request can take a different path between conversations.</p>
+      <p>Run the fix from Lesson 1.2 twice and it might read a different file first, phrase the guard differently, or offer to write the test without being asked. Usually every one of those paths is <em>fine</em>. But it means you can't script an agent like a macro<span class="infotip" data-infotip><button class="infotip__btn" type="button" aria-expanded="false" aria-label="Explain macro"><i data-lucide="info" aria-hidden="true"></i></button><span class="infotip__pop" role="tooltip"><b>Macro:</b> a saved sequence of exact steps that runs the same way each time.</span></span>. You steer it; you don't control it keystroke by keystroke.</p>
+
+      <div class="callout">
+        <div class="callout__ic"><i data-lucide="shuffle" aria-hidden="true"></i></div>
+        <div><p>Non-determinism isn't a bug to stamp out; it's the same flexibility that lets one agent handle a thousand differently-worded requests. The job isn't to eliminate it. The job is to <b>constrain it</b> so the range of paths it takes are all good ones.</p></div>
+      </div>
+
+      <h3>So what actually steers it?</h3>
+      <p>If you can't dictate the steps, what <em>can</em> you do? You control the one thing the model reads before it decides anything: <strong>the information in front of it.</strong> A path goes wrong far more often because the agent was missing a key fact (a convention, a constraint, which file matters) than because it "reasoned badly." Give it the right context and most of the bad paths simply disappear.</p>
+
+      <div class="callout callout--key">
+        <div class="callout__ic"><i data-lucide="arrow-right" aria-hidden="true"></i></div>
+        <div>
+          <span class="callout__lab">Where this leads</span>
+          <p>Getting the <b>right information</b> to the agent at the <b>right moment</b>, and keeping everything else out of its way, is the single highest-leverage skill in this whole course. That's precisely what the next module is about: the agent's active memory, and how to spend it well.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1.5 -->
+    <section class="lesson" id="l-prompting" data-toc="Be specific">
+      <p class="lesson__k">Lesson 1.5</p>
+      <h2>Be specific with your request</h2>
+      <p>The last lesson landed on a rule: you steer an agent through the <em>information you put in front of it</em>. The most immediate piece of that information is the thing you type: <strong>the prompt</strong>. Skills, context, and tools all matter, but before any of them, a clear request is the cheapest, fastest steering you have.</p>
+      <p>A vague ask forces the agent to guess what you meant, and a non-deterministic model guesses differently every time. A precise ask collapses that range of guesses down to the paths you'd actually approve of. Four ingredients do most of the work:</p>
+
+      <div class="callout callout--key">
+        <div class="callout__ic"><i data-lucide="target" aria-hidden="true"></i></div>
+        <div>
+          <span class="callout__lab">A prompt that steers</span>
+          <p><b>1. Goal</b> — what "done" looks like, in outcome terms, not steps.<br />
+             <b>2. Context</b> — the facts it can't infer: which file, which convention, what's already tried.<br />
+             <b>3. Constraints</b> — the guardrails: "don't touch the API<span class="infotip" data-infotip><button class="infotip__btn" type="button" aria-expanded="false" aria-label="Explain API"><i data-lucide="info" aria-hidden="true"></i></button><span class="infotip__pop" role="tooltip"><b>API:</b> a formal way for one piece of software to request data or actions from another piece of software.</span></span>", "match the existing pattern", "read-only".<br />
+             <b>4. Done-criteria</b> — how you'll both know it worked: a passing test, a specific behavior.</p>
+        </div>
+      </div>
+
+      <p>You don't need all four every time; a one-liner is fine for a small, unambiguous task. The rule of thumb: <strong>the larger the task and the more room there is to guess wrong, the more specific you should be.</strong> Watch the same task run twice, once as an offhand line, once with those ingredients in place.</p>
+
+      <div class="vs" data-vs>
+        <div class="vs__prompt">
+          <span class="vs__promptlab">Your goal</span>
+          <span class="vs__prompttxt">Get the agent to fix the empty-email bug in the signup form.</span>
+          <button class="vs__run" type="button" data-vs-run>▶ Run it</button>
+        </div>
+
+        <div class="vs__lanes">
+          <!-- VAGUE -->
+          <div class="vs__lane vs__lane--no">
+            <div class="vs__lanehead"><span class="vs__dot"></span>A vague one-liner</div>
+            <ol class="vs__steps">
+              <li class="vs__step" data-step="1"><b>The prompt.</b> <em>“The signup is broken, can you sort it out?”</em></li>
+              <li class="vs__step" data-step="2"><b>Which signup? Which break?</b> No file, no symptom. The agent scans around and picks <em>a</em> problem, not necessarily yours.</li>
+              <li class="vs__step" data-step="3"><b>Guesses wide.</b> It rewrites the whole handler, adds validation you didn't ask for, and changes an API call along the way.</li>
+              <li class="vs__step" data-step="4"><b>Overshoots.</b> The empty-email bug may or may not be fixed, buried in a diff you now have to review line by line.</li>
+            </ol>
+            <div class="vs__verdict vs__verdict--no">It might land the fix, but the blast radius is everything it decided to touch on your behalf.</div>
+          </div>
+
+          <!-- SPECIFIC -->
+          <div class="vs__lane vs__lane--yes">
+            <div class="vs__lanehead"><span class="vs__dot"></span>Goal · context · constraint · done</div>
+            <ol class="vs__steps">
+              <li class="vs__step" data-step="1"><b>The prompt.</b> <em>“In <code>SignupForm.jsx</code>, the submit handler lets an empty email through. Add a guard matching the existing password check. Don't change anything else. Done when submitting an empty email shows an error.”</em></li>
+              <li class="vs__step" data-step="2"><b>Straight to the source.</b> The file is named and the symptom is exact, so it opens the right code on the first move.</li>
+              <li class="vs__step" data-step="3"><b>Matches the pattern.</b> The constraint pins the shape of the fix: one guard, mirroring the password check, nothing else disturbed.</li>
+              <li class="vs__step" data-step="4"><b>Verifiable.</b> The done-criterion gives it a clear target and gives you a one-line way to confirm it.</li>
+            </ol>
+            <div class="vs__verdict vs__verdict--yes">Same model, same tools: the added information ruled out every path but the one you wanted.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout">
+        <div class="callout__ic"><i data-lucide="messages-square" aria-hidden="true"></i></div>
+        <div><p>And when the first prompt isn't perfect, you're not stuck: the loop is a conversation. Correct it mid-flight — <em>“actually, keep the API call as-is”</em> — and it adjusts. A good prompt gets you a good <b>first</b> path; steering as it works keeps you on it.</p></div>
+      </div>
+    </section>
+
+    <!-- Takeaways -->
+    <section class="lesson" id="l-recap" data-toc="Recap">
+      <p class="lesson__k">Recap</p>
+      <h2>What to carry forward</h2>
+      <div class="callout callout--key">
+        <div class="callout__ic"><i data-lucide="check" aria-hidden="true"></i></div>
+        <div>
+          <span class="callout__lab">Takeaways</span>
+          <p><b>1.</b> An agent is a model + tools + a loop; it chooses its own steps toward a goal.<br />
+             <b>2.</b> Its power and its danger are the same thing: it can do whatever its tools allow, so grant the narrowest access that does the job.<br />
+             <b>3.</b> It's non-deterministic (you steer it, not script it), and the steering wheel is the information you put in front of it.<br />
+             <b>4.</b> The most immediate steering is a clear prompt: goal, context, constraints, and done-criteria narrow the paths to the ones you'd approve.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="mfoot">
+      <div class="complete" id="completeBox">
+        <div class="complete__txt">
+          <h4>Finished What Is an Agent?</h4>
+          <p>Mark it done to track your progress across the course.</p>
+        </div>
+        <button class="btn" id="completeBtn" type="button">Mark module complete</button>
+      </div>
+      <nav class="pager" id="pager" aria-label="Module navigation"></nav>
+    </div>
+  </article>
+</div></div>
+
+<script src="../vendor/lenis.min.js"></script>
+<script src="../vendor/lucide.min.js"></script>
+<script src="../data/modules.js"></script>
+<script src="../assets/js/core.js"></script>
+<script src="../assets/js/module.js"></script>
+<script src="../assets/js/widgets.js"></script>
+</body>
+</html>

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Module 5 · Descriptions & Discovery · Agents & Skills</title>
+<meta name="description" content="Why the description is the trigger, and how to write one that fires." />
+<link rel="stylesheet" href="../vendor/lenis.css" />
+<link rel="stylesheet" href="../assets/css/base.css" />
+<link rel="stylesheet" href="../assets/css/module.css" />
+</head>
+<body data-module="04-descriptions-discovery">
+<div class="progressbar"><i id="progressFill"></i></div>
+
+<header class="nav" id="nav">
+  <div class="nav__inner">
+    <a class="nav__brand" href="../index.html" aria-label="Agents and Skills home">
+      <i class="glyph" data-lucide="app-window" aria-hidden="true"></i>
+      <span>Agents&nbsp;&amp;&nbsp;Skills</span>
+    </a>
+    <nav class="nav__links" aria-label="Primary">
+      <a href="../index.html">Home</a>
+      <a class="nav__cta" href="05-composition.html">Next&nbsp;→</a>
+    </nav>
+  </div>
+</header>
+
+<div class="mpage"><div class="mlayout">
+  <aside class="side">
+    <div class="side__tocsec">
+      <div class="side__label">On this page</div>
+      <ul class="side__toc" id="sideToc"></ul>
+    </div>
+    <button class="side__coursetoggle" id="courseToggle" type="button" aria-expanded="false" aria-controls="sideMods">
+      <span class="side__label">Course</span>
+      <i data-lucide="menu" aria-hidden="true"></i>
+    </button>
+    <ul class="side__modnav" id="sideMods"></ul>
+  </aside>
+
+  <article class="content">
+    <header class="mhead">
+      <div class="mhead__tag"><b>Module 5</b> · Skills</div>
+      <h1>Descriptions &amp; Discovery</h1>
+      <p class="mhead__sub">You can write a perfect skill and never see it run. The reason is almost always the same: the description didn't tell the agent when to reach for it.</p>
+      <div class="mhead__facts"><span id="factMin">6 min read</span></div>
+    </header>
+
+    <!-- 4.1 -->
+    <section class="lesson" id="l-trigger" data-toc="The description is the trigger">
+      <p class="lesson__k">Lesson 5.1</p>
+      <h2>The description is the trigger</h2>
+      <p>At startup the agent sees only Tier-1 metadata, for potentially dozens of skills at once. When a task arrives, it decides which skills are relevant using essentially one field: the <strong>description</strong>. If the description doesn't clearly signal <em>when</em> to use the skill, the skill simply never fires. The best instructions in the world can't save a skill the agent never opens.</p>
+      <p>So a good description does two jobs at once:</p>
+      <ul>
+        <li><strong>What it does</strong>: the capability, in plain terms.</li>
+        <li><strong>When to use it</strong>: the concrete situations and trigger words a user might say.</li>
+      </ul>
+
+      <div class="cmp">
+        <div class="cmp__col cmp__col--bad">
+          <div class="cmp__lab">Weak</div>
+          <code>description: Helps with documents.</code>
+          <p>No capability, no triggers. Against ten other skills, the agent has nothing to match on.</p>
+        </div>
+        <div class="cmp__col cmp__col--good">
+          <div class="cmp__lab">Strong</div>
+          <code>description: Extracts tables and form fields from PDF files. Use when reading a PDF, pulling data from a scanned form, or converting a PDF table to CSV.</code>
+          <p>States the capability and lists the moments ("PDF", "scanned form", "CSV") a request might contain.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4.2 rules -->
+    <section class="lesson" id="l-rules" data-toc="The rules that matter">
+      <p class="lesson__k">Lesson 5.2</p>
+      <h2>The rules that matter</h2>
+      <p>A few constraints have outsized impact on whether a skill gets discovered and behaves:</p>
+      <ul>
+        <li><strong>Write in the third person.</strong> The description is injected into the system prompt. "Extracts data from PDFs" reads as a capability; "I can help you with PDFs" reads as chatter.</li>
+        <li><strong>Front-load trigger terms.</strong> The listing is truncated, so put the distinctive nouns and verbs early.</li>
+        <li><strong>Name in kebab-case</strong>, ≤ 64 chars, no reserved words like <code>claude</code> or <code>anthropic</code>. Gerund names read well: <code>processing-pdfs</code>.</li>
+        <li><strong>Keep the description ≤ 1024 chars</strong> and free of XML tags<span class="infotip" data-infotip><button class="infotip__btn" type="button" aria-expanded="false" aria-label="Explain XML tags"><i data-lucide="info" aria-hidden="true"></i></button><span class="infotip__pop" role="tooltip"><b>XML tags:</b> angle-bracket labels like <code>&lt;name&gt;</code> used to mark structured text.</span></span>.</li>
+      </ul>
+
+      <div class="callout">
+        <div class="callout__ic"><i data-lucide="info" aria-hidden="true"></i></div>
+        <div><p>The number-one reason a skill "doesn't work" is a vague description. Before debugging the body, reread the description as if you were the agent scanning a long list: would this obviously match the task?</p></div>
+      </div>
+    </section>
+
+    <!-- 4.3 debug drill -->
+    <section class="lesson" id="l-drill" data-toc="Spot the bad skill">
+      <p class="lesson__k">Lesson 5.3 · Interactive</p>
+      <h2>Spot the bad skill</h2>
+      <p>Here's a skill that won't get discovered and won't behave. <strong>Tap each underlined problem</strong> to diagnose it (there are four). See if you can find them all before reading the explanations.</p>
+
+      <div class="drill" data-drill>
+        <div class="drill__frame">
+          <div class="drill__bar"><span></span><span></span><span></span><span class="drill__name">helper/SKILL.md</span></div>
+<pre class="drill__code"><code>---
+name: <span class="flaw" data-flaw="1">My PDF Helper</span>
+description: <span class="flaw" data-flaw="2">I can help you with all kinds of documents and stuff!</span>
+---
+
+# Helper
+
+<span class="flaw" data-flaw="3">You are an expert assistant. When the user wants help, do
+your best to figure out what they need and help them...</span>
+
+## Reference
+<span class="flaw" data-flaw="4">(...620 lines of the full PDF spec pasted inline...)</span></code></pre>
+        </div>
+        <div class="drill__prompt">
+          <span>Tap each problem you can spot.</span>
+          <span class="drill__score"></span>
+        </div>
+        <div class="drill__found">
+          <div class="dfind" data-flaw="1"><span class="n">1</span><div><b>Invalid name.</b> "My PDF Helper" has capitals and spaces. Names must be kebab-case (e.g. <code>pdf-extractor</code>) and that name becomes the command.</div></div>
+          <div class="dfind" data-flaw="2"><span class="n">2</span><div><b>Vague, first-person description.</b> "help you with documents and stuff" gives the agent nothing to match on, and first person reads as chatter in the system prompt. Say what it does and when to use it, in third person.</div></div>
+          <div class="dfind" data-flaw="3"><span class="n">3</span><div><b>No actual procedure.</b> "do your best to figure out what they need" is not instruction. A skill should give a concrete workflow, not a pep talk.</div></div>
+          <div class="dfind" data-flaw="4"><span class="n">4</span><div><b>Reference pasted inline.</b> 620 lines in the body defeats Dynamic Context; it sits in context every turn. Move it to <code>references/pdf-spec.md</code> and point to it.</div></div>
+        </div>
+      </div>
+
+      <div class="quiz quiz--dark" data-answer="1" data-explain="Third person, states the capability, and names the trigger situations: that's what gets a skill discovered.">
+        <p class="quiz__q">Which description is most likely to get the skill reliably picked for the right task?</p>
+        <div class="quiz__opts">
+          <button data-opt data-explain="First person and vague: reads as chatter and gives nothing to match on.">"I'm great at making your buttons and pages look pretty!"</button>
+          <button data-opt data-explain="Correct: third person, clear capability, and concrete trigger situations.">"Applies the team's design system to UI. Use when building a component, page, or screen, or reviewing a change for visual consistency."</button>
+          <button data-opt data-explain="Too generic: 'UI stuff' matches everything and therefore nothing.">"Handles UI stuff for the app."</button>
+        </div>
+        <div class="qexplain"></div>
+      </div>
+
+      <div class="callout callout--key">
+        <div class="callout__ic"><i data-lucide="check" aria-hidden="true"></i></div>
+        <div>
+          <span class="callout__lab">Takeaways</span>
+          <p><b>1.</b> The description is the trigger; it alone decides whether the skill is chosen.<br />
+             <b>2.</b> Say what it does <em>and</em> when to use it, with concrete trigger terms, in third person.<br />
+             <b>3.</b> Kebab-case name, ≤ 1024-char description, no reserved words, no inlined references.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="mfoot">
+      <div class="complete" id="completeBox">
+        <div class="complete__txt"><h4>Descriptions dialed in?</h4><p>Last core module: putting the primitives together.</p></div>
+        <button class="btn" id="completeBtn" type="button">Mark module complete</button>
+      </div>
+      <nav class="pager" id="pager" aria-label="Module navigation"></nav>
+    </div>
+  </article>
+</div></div>
+
+<script src="../vendor/lenis.min.js"></script>
+<script src="../vendor/lucide.min.js"></script>
+<script src="../data/modules.js"></script>
+<script src="../assets/js/core.js"></script>
+<script src="../assets/js/module.js"></script>
+<script src="../assets/js/widgets.js"></script>
+</body>
+</html>

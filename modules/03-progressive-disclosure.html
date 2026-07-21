@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Module 4 · Dynamic Context · Agents & Skills</title>
+<meta name="description" content="The three tiers of loading, and how to split a skill so context stays cheap." />
+<link rel="stylesheet" href="../vendor/lenis.css" />
+<link rel="stylesheet" href="../assets/css/base.css" />
+<link rel="stylesheet" href="../assets/css/module.css" />
+</head>
+<body data-module="03-progressive-disclosure">
+<div class="progressbar"><i id="progressFill"></i></div>
+
+<header class="nav" id="nav">
+  <div class="nav__inner">
+    <a class="nav__brand" href="../index.html" aria-label="Agents and Skills home">
+      <i class="glyph" data-lucide="app-window" aria-hidden="true"></i>
+      <span>Agents&nbsp;&amp;&nbsp;Skills</span>
+    </a>
+    <nav class="nav__links" aria-label="Primary">
+      <a href="../index.html">Home</a>
+      <a class="nav__cta" href="04-descriptions-discovery.html">Next&nbsp;→</a>
+    </nav>
+  </div>
+</header>
+
+<div class="mpage"><div class="mlayout">
+  <aside class="side">
+    <div class="side__tocsec">
+      <div class="side__label">On this page</div>
+      <ul class="side__toc" id="sideToc"></ul>
+    </div>
+    <button class="side__coursetoggle" id="courseToggle" type="button" aria-expanded="false" aria-controls="sideMods">
+      <span class="side__label">Course</span>
+      <i data-lucide="menu" aria-hidden="true"></i>
+    </button>
+    <ul class="side__modnav" id="sideMods"></ul>
+  </aside>
+
+  <article class="content">
+    <header class="mhead">
+      <div class="mhead__tag"><b>Module 4</b> · Skills</div>
+      <h1>Dynamic Context</h1>
+      <p class="mhead__sub">This is the idea that lets a skill carry hundreds of pages of reference material while costing almost nothing until the moment it's used.</p>
+      <div class="mhead__facts"><span id="factMin">8 min read</span></div>
+    </header>
+
+    <!-- 3.1 -->
+    <section class="lesson" id="l-tiers" data-toc="The three tiers">
+      <p class="lesson__k">Lesson 4.1</p>
+      <h2>The three tiers</h2>
+      <p>Remember the budget from Module 1. Dynamic Context is how a skill keeps it as lean as possible, loading in three tiers, each only when the previous one proves relevant.</p>
+
+      <div class="ctxwin" data-ctxwin>
+        <div class="ctxwin__head">
+          <span class="ctxwin__lab">Dynamic Context</span>
+          <button class="ctxwin__play" type="button" data-ctxwin-play>▶ Load tier by tier</button>
+        </div>
+
+        <!-- FULL WIDTH: the context window itself (token cost + fill meter) -->
+        <div class="ctxwin__win">
+          <div class="ctxwin__winbar">
+            <span class="ctxwin__winname">context window</span>
+            <span class="ctxwin__cost" data-ctxwin-cost aria-live="polite">~0.3k tokens</span>
+          </div>
+          <div class="ctxwin__meter" aria-hidden="true">
+            <i class="ctxwin__seg" data-seg="1"></i>
+            <i class="ctxwin__seg" data-seg="2"></i>
+            <i class="ctxwin__seg" data-seg="3"></i>
+          </div>
+        </div>
+
+        <div class="ctxwin__stage">
+          <!-- LEFT: the three tiers (real text, readable without JS) -->
+          <ol class="ctxwin__tiers">
+            <li class="ctxwin__tier" data-tier="1" data-cost="~0.3k tokens" data-fill="5">
+              <div><h4>Skill Names and Definitions</h4>
+              <p>At startup, only the <code>name</code> and <code>description</code> enter context. Across a hundred skills, that's a tiny, fixed cost. It's just enough for the agent to know what exists.</p></div>
+            </li>
+            <li class="ctxwin__tier" data-tier="2" data-cost="~1.8k tokens" data-fill="26">
+              <div><h4>The body: loaded when relevant</h4>
+              <p>When the description matches the task, the agent reads the entire <code>SKILL.md</code> in the skills folder.</p></div>
+            </li>
+            <li class="ctxwin__tier" data-tier="3" data-cost="~5.2k tokens" data-fill="62">
+              <div><h4>Bundled files: loaded on demand</h4>
+              <p>References, examples, and scripts the <code>SKILL.md</code> body points to are opened (or executed) only when the specific step needs them. A 40-page API reference costs nothing until the one moment it's consulted.</p></div>
+            </li>
+          </ol>
+
+          <!-- RIGHT: what's actually in the context window at the active tier -->
+          <div class="ctxwin__body">
+              <div class="ctxwin__grp" data-grp="1">
+                <div class="ctxwin__grplab">Tier 1 · metadata: every skill</div>
+                <div class="ctxwin__meta">
+                  <p class="ctxwin__chip ctxwin__chip--match"><b>design-guide</b>: Apply the house visual system…</p>
+                  <p class="ctxwin__chip">pdf-tools: Fill &amp; extract PDF form fields…</p>
+                  <p class="ctxwin__chip">git-workflow: Branch, commit, PR for a story…</p>
+                  <p class="ctxwin__chip">test-data: Seed an org with sample records…</p>
+                  <p class="ctxwin__chip ctxwin__chip--more">+ 96 more · name + description only</p>
+                </div>
+              </div>
+              <div class="ctxwin__grp" data-grp="2">
+                <div class="ctxwin__grplab">Tier 2 · design-guide/SKILL.md: body</div>
+                <div class="ctxwin__file">
+                  <span class="ctxwin__code"># Design Guide</span>
+                  <span class="ctxwin__code">1. Establish the layout grid.</span>
+                  <span class="ctxwin__code">2. Pull colors from <em>templates/template-1.md</em>.</span>
+                  <span class="ctxwin__code">3. Compose from <em>templates/template-2.md</em>.</span>
+                  <span class="ctxwin__code">4. Run <em>scripts/check_contrast.sh</em>.</span>
+                </div>
+              </div>
+              <div class="ctxwin__grp" data-grp="3">
+                <div class="ctxwin__grplab">Tier 3 · templates/template-1.md: opened on demand</div>
+                <div class="ctxwin__file">
+                  <span class="ctxwin__code">--bg      #ffffff</span>
+                  <span class="ctxwin__code">--text    #1d1d1f</span>
+                  <span class="ctxwin__code">--accent  #bf5a3c</span>
+                  <span class="ctxwin__code ctxwin__chip--more">…40 pages of tokens &amp; components</span>
+                </div>
+              </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout callout--key">
+        <div class="callout__ic"><i data-lucide="list" aria-hidden="true"></i></div>
+        <div>
+          <span class="callout__lab">The consequence</span>
+          <p><b>Keep the <code>SKILL.md</code> body short</b> (think a few hundred lines at most) and push additional information into files it can reach for based on the task it is trying to perform. The body stays in context once loaded, so every line there is a recurring cost; a reference file is a one-time cost paid only if it's opened.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3.2 splitting -->
+    <section class="lesson" id="l-split" data-toc="Splitting a skill">
+      <p class="lesson__k">Lesson 4.2</p>
+      <h2>Structure of the skill folder</h2>
+      <p>Our <code>design-guide</code> skill is growing. It now needs a set of templates to reference and a component catalog, dozens of lines each. Inlining them would bloat every turn. Instead, we split:</p>
+
+      <div class="walk" data-walk>
+        <div class="code walk__code">
+          <div class="code__bar"><span></span><span></span><span></span></div>
+<pre><code><span class="ln" data-note="1">design-guide/</span>
+<span class="ln" data-note="2">├── SKILL.md</span>
+<span class="ln" data-note="3">├── templates/</span>
+<span class="ln">│   ├── template-1.md</span>
+<span class="ln">│   └── template-2.md</span>
+<span class="ln" data-note="4">└── scripts/</span>
+<span class="ln">    └── check_contrast.sh</span></code></pre>
+        </div>
+        <p class="walk__hint">↑ Tap the numbered lines.</p>
+        <div class="walk__notes">
+          <div class="walk__note" data-note="1"><span class="b">1</span><div>The skill folder, still one self-contained unit you can drop anywhere.</div></div>
+          <div class="walk__note" data-note="2"><span class="b">2</span><div>The <b>body</b> stays lean. It describes the workflow and <em>points</em> to the detail files rather than containing them.</div></div>
+          <div class="walk__note" data-note="3"><span class="b">3</span><div><b>templates/</b> holds Tier-3 knowledge: the token values and component catalog. Keep templates <em>one level deep</em>: deeply nested files get skimmed or missed.</div></div>
+          <div class="walk__note" data-note="4"><span class="b">4</span><div><b>scripts/</b> holds runnable helpers. A script is executed, so it costs only its <em>output</em>, not its source, in context.</div></div>
+        </div>
+      </div>
+
+      <p>The body then references those files with intent that tells the agent <em>how</em> to use each one:</p>
+
+      <div class="code">
+        <div class="code__bar"><span></span><span></span><span></span></div>
+<pre><code><span class="c-com"># in the body...</span>
+2. Pull colors and spacing from <span class="c-str">templates/template-1.md</span>.
+3. Compose from the catalog in <span class="c-str">templates/template-2.md</span>.
+4. <span class="c-key">Run</span> <span class="c-cmd">scripts/check_contrast.sh</span> to flag any AA failures.</code></pre>
+      </div>
+    </section>
+
+    <!-- 3.3 quiz -->
+    <section class="lesson" id="l-check3" data-toc="Check your understanding">
+      <p class="lesson__k">Check</p>
+      <h2>Check your understanding</h2>
+
+      <div class="quiz quiz--dark" data-answer="2" data-explain="Only name + description load at startup. The body loads when the skill is judged relevant; bundled files load only when a step reaches for them.">
+        <p class="quiz__q">At startup, before any task is chosen, what has the agent loaded from a skill?</p>
+        <div class="quiz__opts">
+          <button data-opt data-explain="No, loading whole bodies up front is exactly what Dynamic Context avoids.">The entire SKILL.md body</button>
+          <button data-opt data-explain="No, reference files are Tier 3, opened only on demand.">The body plus its reference files</button>
+          <button data-opt data-explain="Correct: only the name and description (Tier 1) are loaded, enough to judge relevance.">Only the name and description</button>
+        </div>
+        <div class="qexplain"></div>
+      </div>
+
+      <div class="quiz quiz--dark" data-answer="0" data-explain="Because the body stays resident in context once loaded, long inline content is a cost you pay every turn; move depth into references.">
+        <p class="quiz__q">Why is a 900-line <code>SKILL.md</code> body a problem even if it's all accurate?</p>
+        <div class="quiz__opts">
+          <button data-opt data-explain="Correct: once loaded, the body stays in context across turns, so its length is a recurring tax on every response.">It stays in context once loaded, taxing every turn</button>
+          <button data-opt data-explain="Length isn't a hard syntax limit; the real cost is the recurring context it occupies.">It exceeds the maximum file size for a skill</button>
+          <button data-opt data-explain="The agent can read long files; the issue is the ongoing context cost, not a one-time read.">The agent can't read files longer than 500 lines</button>
+        </div>
+        <div class="qexplain"></div>
+      </div>
+
+      <div class="callout callout--key">
+        <div class="callout__ic"><i data-lucide="check" aria-hidden="true"></i></div>
+        <div>
+          <span class="callout__lab">Takeaways</span>
+          <p><b>1.</b> Three tiers: Skill Name and Description (always) → Skill Body (when relevant) → bundled files (on demand).<br />
+             <b>2.</b> Keep the body short; push depth into sub folders like <code>templates/</code> and <code>scripts/</code>.<br />
+        </div>
+      </div>
+    </section>
+
+    <div class="mfoot">
+      <div class="complete" id="completeBox">
+        <div class="complete__txt"><h4>Tiers make sense?</h4><p>Next: make sure the agent actually reaches for your skill.</p></div>
+        <button class="btn" id="completeBtn" type="button">Mark module complete</button>
+      </div>
+      <nav class="pager" id="pager" aria-label="Module navigation"></nav>
+    </div>
+  </article>
+</div></div>
+
+<script src="../vendor/lenis.min.js"></script>
+<script src="../vendor/lucide.min.js"></script>
+<script src="../data/modules.js"></script>
+<script src="../assets/js/core.js"></script>
+<script src="../assets/js/module.js"></script>
+<script src="../assets/js/widgets.js"></script>
+</body>
+</html>

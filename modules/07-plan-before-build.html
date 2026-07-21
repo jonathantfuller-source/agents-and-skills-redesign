@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Module 7 · Plan Before You Build · Agents & Skills</title>
+<meta name="description" content="Why a cheap plan in text beats expensive rework in code, and how to make an agent propose before it acts." />
+<link rel="stylesheet" href="../vendor/lenis.css" />
+<link rel="stylesheet" href="../assets/css/base.css" />
+<link rel="stylesheet" href="../assets/css/module.css" />
+</head>
+<body data-module="07-plan-before-build">
+<div class="progressbar"><i id="progressFill"></i></div>
+
+<header class="nav" id="nav">
+  <div class="nav__inner">
+    <a class="nav__brand" href="../index.html" aria-label="Agents and Skills home">
+      <i class="glyph" data-lucide="app-window" aria-hidden="true"></i>
+      <span>Agents&nbsp;&amp;&nbsp;Skills</span>
+    </a>
+    <nav class="nav__links" aria-label="Primary">
+      <a href="../index.html">Home</a>
+      <a class="nav__cta" href="06-reaching-out.html">Next&nbsp;→</a>
+    </nav>
+  </div>
+</header>
+
+<div class="mpage"><div class="mlayout">
+  <aside class="side">
+    <div class="side__tocsec">
+      <div class="side__label">On this page</div>
+      <ul class="side__toc" id="sideToc"></ul>
+    </div>
+    <button class="side__coursetoggle" id="courseToggle" type="button" aria-expanded="false" aria-controls="sideMods">
+      <span class="side__label">Course</span>
+      <i data-lucide="menu" aria-hidden="true"></i>
+    </button>
+    <ul class="side__modnav" id="sideMods"></ul>
+  </aside>
+
+  <article class="content">
+    <header class="mhead">
+      <div class="mhead__tag"><b>Module 7</b> · Systems</div>
+      <h1>Plan Before You Build</h1>
+      <p class="mhead__sub">An agent is fast, literal, and non-deterministic: a combination that will happily build the <em>wrong</em> thing beautifully. A short plan first is the cheapest insurance you can buy.</p>
+      <div class="mhead__facts">
+        <span id="factMin">7 min read</span>
+      </div>
+    </header>
+
+    <!-- 7.1 -->
+    <section class="lesson" id="l-why" data-toc="Why plan at all">
+      <p class="lesson__k">Lesson 7.1</p>
+      <h2>Speed magnifies a wrong assumption</h2>
+      <p>Back in Module 1 we saw two things about agents: they act on their own reading of your intent, and they're non-deterministic. Put those together with raw speed and you get a specific failure mode: the agent takes one plausible interpretation of a vague request and <strong>builds it all the way out</strong> before you can say "wait, not like that."</p>
+      <p>The problem isn't that it's wrong more often than a person. It's that it's wrong <em>faster and more completely</em>. A human developer pauses when a task feels ambiguous. An agent, by default, resolves the ambiguity silently: picks a lane, and floors it.</p>
+
+      <div class="callout callout--key">
+        <div class="callout__ic"><i data-lucide="map" aria-hidden="true"></i></div>
+        <div>
+          <span class="callout__lab">Why Plans Matter</span>
+          <p><b>Make the agent state its plan before it touches code.</b> A plan is written in prose, the cheapest medium there is to change. Catching a wrong assumption in a three-line plan costs a sentence. Catching it after the code is written costs you time and tokens to rerun the agent interaction.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7.2 -->
+    <section class="lesson" id="l-compare" data-toc="With vs without a plan">
+      <p class="lesson__k">Lesson 7.2</p>
+      <h2>Same request, two approaches</h2>
+      <p>One deliberately under-specified request, the kind you actually type when you're busy. Watch how it plays out when the agent charges straight in, versus when it plans first and lets you steer. Press the button.</p>
+
+      <div class="vs" data-vs>
+        <div class="vs__prompt">
+          <span class="vs__promptlab">User</span>
+          <span class="vs__prompttxt">“Add a way to export the reports page to CSV.”</span>
+          <button class="vs__run" type="button" data-vs-run>▶ Run it</button>
+        </div>
+
+        <div class="vs__lanes">
+          <div class="vs__lane vs__lane--no">
+            <div class="vs__lanehead"><span class="vs__dot"></span>Straight to building</div>
+            <ol class="vs__steps">
+              <li class="vs__step" data-step="1"><b>Request arrives.</b> Ambiguous, but the agent picks an interpretation and starts immediately.</li>
+              <li class="vs__step" data-step="2"><b>Assumes silently.</b> Decides it means <em>all</em> reports, exported client-side, with every column included.</li>
+              <li class="vs__step" data-step="3"><b>Writes the code.</b> New button, a client-side CSV builder, wired across four files.</li>
+              <li class="vs__step" data-step="4"><b>Wrong target.</b> You wanted only the <em>filtered</em> rows, and the dataset is too big to build in the browser. Most of it gets thrown away.</li>
+            </ol>
+            <div class="vs__verdict vs__verdict--no">Fast to a result, slow to the <em>right</em> result. The assumptions surfaced only after the work was done, so the fix is a rebuild.</div>
+          </div>
+
+          <div class="vs__lane vs__lane--yes">
+            <div class="vs__lanehead"><span class="vs__dot"></span>Plan first, then build</div>
+            <ol class="vs__steps">
+              <li class="vs__step" data-step="1"><b>Request arrives.</b> Same vague ask, but the agent holds off on code.</li>
+              <li class="vs__step" data-step="2"><b>Proposes a plan.</b> "I'll export the <em>currently filtered</em> rows, server-side, selected columns only. Sound right?" The assumptions are now visible.</li>
+              <li class="vs__step" data-step="3"><b>You steer, cheaply.</b> "Filtered rows: yes. Let the user pick columns." One sentence redirects the whole approach.</li>
+              <li class="vs__step" data-step="4"><b>Builds it once.</b> Now aligned, it writes the export the way you actually meant, no discarded work.</li>
+            </ol>
+            <div class="vs__verdict vs__verdict--yes">A beat slower to start, far faster to done. The disagreement happened in prose, where it cost a sentence instead of a rewrite.</div>
+          </div>
+        </div>
+      </div>
+
+      <p>The plan didn't make the agent smarter. It made its assumptions <em>visible while they were still cheap to change</em>, and handed you the wheel at the one moment steering costs almost nothing.</p>
+    </section>
+
+    <!-- 7.3 -->
+    <section class="lesson" id="l-value" data-toc="What a plan buys you">
+      <p class="lesson__k">Lesson 7.3</p>
+      <h2>What a good plan actually buys you</h2>
+      <p>A plan is not bureaucracy. For a non-deterministic, fast-moving agent it does three concrete jobs:</p>
+      <ul>
+        <li><strong>It moves the argument to the cheap medium.</strong> Every project has a moment where you and the agent disagree about what "done" means. A plan forces that moment to happen in text, before a single file changes, instead of after.</li>
+        <li><strong>It exposes missing context.</strong> Writing the plan is where the agent reveals what it <em>doesn't</em> know: which file, which convention, which edge case. That's your cue to supply the fact (exactly the "right information at the right time" from Module 2) before it guesses.</li>
+        <li><strong>It narrows the non-determinism.</strong> Once you've approved a specific approach, the range of paths the agent can take collapses to the ones you signed off on. You've turned an open-ended task into a bounded one.</li>
+      </ul>
+
+      <div class="callout">
+        <div class="callout__ic"><i data-lucide="scale" aria-hidden="true"></i></div>
+        <div><p>Rule of thumb: <b>the more expensive or irreversible the work, the more a plan pays off.</b> A one-line typo fix needs no plan. A migration touching thirty files, a schema change, or anything that hits production absolutely does. Match the ceremony to the blast radius.</p></div>
+      </div>
+    </section>
+
+    <!-- 7.4 -->
+    <section class="lesson" id="l-how" data-toc="How to make it plan">
+      <p class="lesson__k">Lesson 7.4</p>
+      <h2>Getting an agent to plan</h2>
+      <p>You don't need a special tool for this; you need a habit. Three ways to invoke it, roughly in order of formality:</p>
+      <ol>
+        <li><strong>Just ask.</strong> "Before you write any code, outline your approach and list your assumptions." One sentence flips the default from <em>act</em> to <em>propose</em>.</li>
+        <li><strong>Use plan mode if your agent has one.</strong> Many agents ship a dedicated planning mode that <em>can't</em> edit files: it can only read and propose. The guarantee is structural: it's incapable of building until you approve. (That's a hook-like guarantee, in the language of Module 6.)</li>
+        <li><strong>Then review, correct, and release.</strong> Read the plan the way you'd read a pull request description. Fix the wrong assumption, add the missing fact, and only then say "go."</li>
+      </ol>
+
+      <div class="quiz quiz--dark" data-answer="2" data-explain="A plan pays off in proportion to how expensive the work is to undo: a broad, multi-file, hard-to-reverse change is the textbook case for planning first.">
+        <p class="quiz__q">For which task is planning-first most worth the extra step?</p>
+        <p class="quiz__hint">Pick one. You'll get instant feedback.</p>
+        <div class="quiz__opts">
+          <button data-opt data-explain="A typo fix is tiny and trivially reversible; the plan would cost more than the fix. Save planning for work with real blast radius.">Fixing a typo in a single comment</button>
+          <button data-opt data-explain="Renaming one local variable is small and easily undone. Planning here is overhead, not insurance.">Renaming one local variable</button>
+          <button data-opt data-explain="Right. A rename across the whole codebase is broad, easy to get subtly wrong, and painful to unwind: exactly where a reviewed plan saves a rebuild.">Renaming a function used across 30 files</button>
+        </div>
+        <div class="qexplain"></div>
+      </div>
+
+      <div class="callout callout--key">
+        <div class="callout__ic"><i data-lucide="check" aria-hidden="true"></i></div>
+        <div>
+          <span class="callout__lab">Takeaways</span>
+          <p><b>1.</b> Agents build the wrong thing <em>fast and completely</em>: a plan catches the mistake while it's still just words.<br />
+             <b>2.</b> A plan moves the disagreement to the cheap medium, exposes missing context, and narrows what the agent will do.<br />
+             <b>3.</b> Ask for the plan, review it like a PR, correct it, then release, and scale the ceremony to the blast radius.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="mfoot">
+      <div class="complete" id="completeBox">
+        <div class="complete__txt">
+          <h4>Finished Plan Before You Build?</h4>
+          <p>Mark it done to track your progress across the course.</p>
+        </div>
+        <button class="btn" id="completeBtn" type="button">Mark module complete</button>
+      </div>
+      <nav class="pager" id="pager" aria-label="Module navigation"></nav>
+    </div>
+  </article>
+</div></div>
+
+<script src="../vendor/lenis.min.js"></script>
+<script src="../vendor/lucide.min.js"></script>
+<script src="../data/modules.js"></script>
+<script src="../assets/js/core.js"></script>
+<script src="../assets/js/module.js"></script>
+<script src="../assets/js/widgets.js"></script>
+</body>
+</html>

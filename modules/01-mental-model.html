@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Module 2 · The Agents Active Memory · Agents & Skills</title>
+<meta name="description" content="Context as a shared budget, and the four primitives you can add to an agent." />
+<link rel="stylesheet" href="../vendor/lenis.css" />
+<link rel="stylesheet" href="../assets/css/base.css" />
+<link rel="stylesheet" href="../assets/css/module.css" />
+</head>
+<body data-module="01-mental-model">
+<div class="progressbar"><i id="progressFill"></i></div>
+
+<header class="nav" id="nav">
+  <div class="nav__inner">
+    <a class="nav__brand" href="../index.html" aria-label="Agents and Skills home">
+      <i class="glyph" data-lucide="app-window" aria-hidden="true"></i>
+      <span>Agents&nbsp;&amp;&nbsp;Skills</span>
+    </a>
+    <nav class="nav__links" aria-label="Primary">
+      <a href="../index.html">Home</a>
+      <a class="nav__cta" href="02-first-skill.html">Next&nbsp;→</a>
+    </nav>
+  </div>
+</header>
+
+<div class="mpage"><div class="mlayout">
+  <aside class="side">
+    <div class="side__tocsec">
+      <div class="side__label">On this page</div>
+      <ul class="side__toc" id="sideToc"></ul>
+    </div>
+    <button class="side__coursetoggle" id="courseToggle" type="button" aria-expanded="false" aria-controls="sideMods">
+      <span class="side__label">Course</span>
+      <i data-lucide="menu" aria-hidden="true"></i>
+    </button>
+    <ul class="side__modnav" id="sideMods"></ul>
+  </aside>
+
+  <article class="content">
+    <header class="mhead">
+      <div class="mhead__tag"><b>Module 2</b> · Orientation</div>
+      <h1>The Agents Active Memory</h1>
+      <p class="mhead__sub">An agent can only pay attention to so much at one time. This module shows what fills that attention, why it matters, and how to keep it useful.</p>
+      <div class="mhead__facts">
+        <span id="factMin">6 min read</span>
+      </div>
+    </header>
+
+    <!-- 1.1 -->
+    <section class="lesson" id="l-budget" data-toc="Context is a budget">
+      <p class="lesson__k">Lesson 2.1</p>
+      <h2>Context is a shared budget</h2>
+      <p>An <strong>agent</strong> is a language model that can keep working in a loop: read the request, decide what to do, use tools, look at the result, and decide again. In any single moment, everything it can use lives in one place: its <strong>context window</strong>.</p>
+      <p>Think of the context window like the agent's desk. The system prompt, your conversation, tool results, opened files, and loaded skills all have to fit on that desk at the same time. If the desk gets crowded, the agent has more to sort through and less room for the actual problem.</p>
+
+      <div class="ctxfill" data-ctxfill>
+        <div class="ctxfill__head">
+          <span class="ctxfill__lab">The context window</span>
+        </div>
+        <div class="ctxfill__win">
+          <div class="ctxfill__winbar">
+            <span class="ctxfill__winname">active memory</span>
+            <span class="ctxfill__phase" data-ctxfill-phase></span>
+            <span class="ctxfill__cost" data-ctxfill-cost aria-live="polite">0 / 256k tokens</span>
+          </div>
+          <div class="ctxfill__meter" data-ctxfill-meter aria-hidden="true">
+            <span class="ctxfill__limit">256k max</span>
+            <span class="ctxfill__flash" data-ctxfill-flash>↺ compaction</span>
+          </div>
+          <ol class="ctxfill__body">
+            <li class="ctxfill__block" data-block="1" data-cost="~3k tokens">
+              <div class="ctxfill__bh"><span class="ctxfill__name">System prompt + AGENTS.md</span><span class="ctxfill__note">always loaded</span></div>
+              <div class="ctxfill__lines">
+                <span class="ctxfill__code">You are an agent. Tools: read, edit, bash…</span>
+                <span class="ctxfill__code">Follow the house rules. Be concise.</span>
+              </div>
+            </li>
+            <li class="ctxfill__block" data-block="4" data-cost="~6k tokens">
+              <div class="ctxfill__bh"><span class="ctxfill__name">Skill Library</span><span class="ctxfill__note">always loaded</span></div>
+              <div class="ctxfill__lines">
+                <span class="ctxfill__code"><h1>Available Skills</h1></span>
+                <span class="ctxfill__code"><b>design-guide</b>: Apply the house visual system…</span>
+                <span class="ctxfill__code"><b>coding-standards</b>: Applies the coding standards…</span>
+                <span class="ctxfill__code"><b>commit-message-format</b>: Shows the agent how to format commit message</span>
+              </div>
+            </li>
+            <li class="ctxfill__block" data-block="2" data-cost="~1k tokens">
+              <div class="ctxfill__bh"><span class="ctxfill__name">User input</span><span class="ctxfill__note">your turn</span></div>
+              <div class="ctxfill__lines">
+                <span class="ctxfill__code">&gt; Add a dark-mode toggle to the settings page.</span>
+              </div>
+            </li>
+            <li class="ctxfill__block" data-block="3" data-cost="~10k tokens">
+              <div class="ctxfill__bh"><span class="ctxfill__name">Agent thinking</span><span class="ctxfill__note">grows as it works</span></div>
+              <div class="ctxfill__lines">
+                <span class="ctxfill__code">The toggle needs a saved preference…</span>
+                <span class="ctxfill__code"><i>read</i> <code>settings.js</code> → found themeContext</span>
+                <span class="ctxfill__code">select <b>coding-standards</b> reads the body of the skill</span>
+                <span class="ctxfill__code"><i>editing</i> <code>settings.js</code>…</span>
+                <span class="ctxfill__code ctxfill__bulk"><i>read</i> <code>theme.js</code>, <code>storage.js</code>, 38 more files…</span>
+                <span class="ctxfill__code ctxfill__bulk"><b>multiple user/agent interactions - dozens of tool results, reasoning over many turns</b></span>
+              </div>
+            </li>
+            <li class="ctxfill__block" data-block="5" data-cost="~26k tokens">
+              <div class="ctxfill__bh"><span class="ctxfill__name">Compaction</span><span class="ctxfill__note">replaces the conversation</span></div>
+              <div class="ctxfill__lines">
+                <span class="ctxfill__code">↺ user input &amp; agent thinking summarized:</span>
+                <span class="ctxfill__code">“built dark-mode toggle, wired to themeContext, tests green”</span>
+                <span class="ctxfill__code ctxfill__code--more">system prompt &amp; skills stay; the bulky turns are folded away</span>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="callout">
+        <div class="callout__ic"><i data-lucide="archive" aria-hidden="true"></i></div>
+        <div>
+          <span class="callout__lab">What's in a compaction</span>
+          <p>When the window gets close to full, the harness can <b>compact</b> the conversation. That means it replaces older, bulky turns with a shorter summary so the agent can keep working.</p>
+          <p><b>Usually kept in detail:</b> the system prompt, your original goal, important decisions, and recent turns. <b>Usually summarized:</b> long file reads, old tool results, and earlier step-by-step work whose conclusion is already known.</p>
+          <p>The trade-off is real: compaction buys room, but it loses detail. The more often a long conversation compacts, the more earlier texture gets flattened into summary. That is why a lean context window matters.</p>
+        </div>
+      </div>
+
+      <p>
+        The window is finite. Here is the idea that shapes every decision in this course: 
+        <strong>everything you add to an agent competes for that same space.</strong> 
+        A capability that loads a thousand lines of instructions up front is a thousand lines the model has to carry while solving the real problem.
+        Starting a fresh conversation for a fresh task is one simple way to keep that space cleaner.
+      </p>
+
+      <div class="callout callout--key">
+        <div class="callout__ic"><i data-lucide="star" aria-hidden="true"></i></div>
+        <div>
+          <span class="callout__lab">The one rule</span>
+          <p><b>Add only what the agent does not already have, and only when it needs it.</b> Every token you introduce has to earn its space. This one principle is why skills, subagents, slash commands, and hooks are shaped the way they are.</p>
+        </div>
+      </div>
+
+      <p>Keep this image in mind: not "how do I give the agent more?" but "how do I give it the <em>right</em> thing at the <em>right</em> moment, and nothing else?"</p>
+    </section>
+
+    <!-- 1.2 -->
+    <section class="lesson" id="l-primitives" data-toc="Primitives">
+      <p class="lesson__k">Lesson 2.2</p>
+      <h2>Primitives</h2>
+
+      <h3>Skill: reusable knowledge, on demand</h3>
+      <p>A <strong>skill</strong> is a folder with instructions the agent loads only when a task calls for it. It's the default building block, and most of this course. A skill teaches a procedure once so you never have to paste it again. <em>Reach for it when you keep re-explaining the same how-to.</em></p>
+
+      <h3>Subagent: a worker with its own window</h3>
+      <p>A <strong>subagent</strong> is a delegated assistant with its <em>own</em> context window, its own tools, and often a cheaper model. Whatever it reads and produces stays in <em>its</em> window, not yours. <em>Reach for it when a side task would otherwise flood your main conversation with output you'll never look at again.</em></p>
+
+      <h3>Slash command: a skill you trigger by name</h3>
+      <p>A <strong>slash command</strong> is not a separate thing to learn: it's simply a skill you invoke directly, by typing its name. Same file, same format; you just pull the trigger instead of waiting for the agent to decide it's relevant. <em>Reach for it when you want to run something on demand.</em></p>
+
+      <div class="callout">
+        <div class="callout__ic"><i data-lucide="info" aria-hidden="true"></i></div>
+        <div><p>Commands and skills used to be separate. They've been merged: a skill you can call by name <b>is</b> the slash command. So learn one primitive, not two; you'll see exactly how in Module 2.</p></div>
+      </div>
+
+      <h3>Hook: a guarantee, run by the harness</h3>
+      <p>A <strong>hook</strong> is deterministic code that fires on lifecycle events<span class="infotip" data-infotip><button class="infotip__btn" type="button" aria-expanded="false" aria-label="Explain lifecycle events"><i data-lucide="info" aria-hidden="true"></i></button><span class="infotip__pop" role="tooltip"><b>Lifecycle events:</b> specific moments in a process, like startup, before a tool runs, or after a file is saved.</span></span>: before a tool runs, after a file is saved, when a session starts. Crucially, the <em>harness</em><span class="infotip" data-infotip><button class="infotip__btn" type="button" aria-expanded="false" aria-label="Explain harness"><i data-lucide="info" aria-hidden="true"></i></button><span class="infotip__pop" role="tooltip"><b>Harness:</b> the surrounding software that runs the agent and controls its tools, permissions, and events.</span></span> runs a hook, not the model. That's the whole point: the model can forget or decide not to; a hook happens <strong>every time</strong>. <em>Reach for it when something must be guaranteed.</em></p>
+
+      <div class="quiz quiz--dark quiz--command-question" data-answer="1" data-explain="A subagent has its own separate context window, so the noisy search output never lands in your main conversation.">
+        <p class="quiz__q">You need the agent to grep<span class="infotip" data-infotip><button class="infotip__btn" type="button" aria-expanded="false" aria-label="Explain grep"><i data-lucide="info" aria-hidden="true"></i></button><span class="infotip__pop" role="tooltip"><b><code>grep</code>:</b> a command-line search tool for finding text inside files.</span></span> a huge log, producing thousands of lines you'll never read again. Which primitive fits best?</p>
+        <p class="quiz__hint">Pick one. You'll get instant feedback.</p>
+        <div class="quiz__opts">
+          <button data-opt data-explain="A skill loads instructions into your <b>current</b> window; the noisy output would still land in your main conversation.">A skill, so the steps are reusable</button>
+          <button data-opt data-explain="Right. The search runs in the subagent's own window; only its final answer comes back to you.">A subagent, to keep the noise out of your window</button>
+          <button data-opt data-explain="A hook is for guaranteeing something happens on an event; it isn't a way to isolate output.">A hook, so it runs automatically</button>
+        </div>
+        <div class="qexplain"></div>
+      </div>
+    </section>
+
+    <!-- 1.3 -->
+    <section class="lesson" id="l-choosing" data-toc="Choosing between them">
+      <p class="lesson__k">Lesson 2.3</p>
+      <h2>Choosing between them</h2>
+      <p>You don't need to memorize a table. Almost every choice comes down to four questions, asked in order:</p>
+      <ol>
+        <li><strong>Is it recurring knowledge or a procedure?</strong> → a <em>skill</em>.</li>
+        <li><strong>Does it need isolation: its own context, tools, or a cheaper model?</strong> → a <em>subagent</em>.</li>
+        <li><strong>Must it happen deterministically, every single time?</strong> → a <em>hook</em>.</li>
+        <li><strong>Do you want to trigger it yourself, by name?</strong> → a <em>skill, invoked as a command</em>.</li>
+      </ol>
+
+      <div class="callout">
+        <div class="callout__ic"><i data-lucide="list" aria-hidden="true"></i></div>
+        <div>
+          <span class="callout__lab">Our running example</span>
+          <p>Across these modules we'll build one thing: a <b>design-guide</b> helper. It starts as a simple skill, learns to keep its own reference material out of the way, gets a sharp description so the agent actually reaches for it, and finally grows a subagent and a hook. Watch it evolve: each module adds one real capability.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Hands-on -->
+    <section class="lesson" id="l-handson" data-toc="Hands-on: name the primitive">
+      <p class="lesson__k">Hands-on</p>
+      <h2>Name the primitive</h2>
+      <p>Three quick calls. Read each situation and decide which primitive earns its place; the goal is to make the four questions above feel automatic.</p>
+
+      <div class="quiz quiz--dark" data-answer="0" data-explain="Recurring knowledge you keep re-explaining is the textbook case for a skill.">
+        <p class="quiz__q">1. Every week you paste the same 40 lines explaining your team's commit-message format.</p>
+        <div class="quiz__opts">
+          <button data-opt data-explain="Correct: capture the convention once as a skill and stop pasting it.">Skill</button>
+          <button data-opt data-explain="Subagents isolate context; that's not the problem here: the problem is repetition.">Subagent</button>
+          <button data-opt data-explain="A hook guarantees an event action; it doesn't store reusable knowledge.">Hook</button>
+        </div>
+        <div class="qexplain"></div>
+      </div>
+
+      <div class="quiz quiz--dark" data-answer="2" data-explain="'Every single time, no exceptions' is the signature of a hook: the harness enforces it so the model can't skip it.">
+        <p class="quiz__q">2. You must <em>never</em> let the agent run <code>rm -rf</code> without a confirmation, no exceptions.</p>
+        <div class="quiz__opts">
+          <button data-opt data-explain="A skill is advice the model may or may not follow, not a guarantee.">Skill</button>
+          <button data-opt data-explain="A subagent isolates work but doesn't enforce a rule on every command.">Subagent</button>
+          <button data-opt data-explain="Correct: a PreToolUse hook can block the command deterministically, every time.">Hook</button>
+        </div>
+        <div class="qexplain"></div>
+      </div>
+
+      <div class="callout callout--key">
+        <div class="callout__ic"><i data-lucide="check" aria-hidden="true"></i></div>
+        <div>
+          <span class="callout__lab">Takeaways</span>
+          <p><b>1.</b> The context window is a shared, finite budget: spend it deliberately.<br />
+             <b>2.</b> Four primitives: skill (knowledge on demand), subagent (isolated worker), slash command (a skill you trigger), hook (a guarantee).<br />
+             <b>3.</b> Choose by asking: recurring? isolate? guarantee? trigger?</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="mfoot">
+      <div class="complete" id="completeBox">
+        <div class="complete__txt">
+          <h4>Finished The Agents Active Memory?</h4>
+          <p>Mark it done to track your progress across the course.</p>
+        </div>
+        <button class="btn" id="completeBtn" type="button">Mark module complete</button>
+      </div>
+      <nav class="pager" id="pager" aria-label="Module navigation"></nav>
+    </div>
+  </article>
+</div></div>
+
+<script src="../vendor/lenis.min.js"></script>
+<script src="../vendor/lucide.min.js"></script>
+<script src="../data/modules.js"></script>
+<script src="../assets/js/core.js"></script>
+<script src="../assets/js/module.js"></script>
+<script src="../assets/js/widgets.js"></script>
+</body>
+</html>

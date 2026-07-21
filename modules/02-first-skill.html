@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Module 3 · Your First Skill · Agents & Skills</title>
+<meta name="description" content="The anatomy of a SKILL.md: frontmatter, body, and how it becomes a command." />
+<link rel="stylesheet" href="../vendor/lenis.css" />
+<link rel="stylesheet" href="../assets/css/base.css" />
+<link rel="stylesheet" href="../assets/css/module.css" />
+</head>
+<body data-module="02-first-skill">
+<div class="progressbar"><i id="progressFill"></i></div>
+
+<header class="nav" id="nav">
+  <div class="nav__inner">
+    <a class="nav__brand" href="../index.html" aria-label="Agents and Skills home">
+      <i class="glyph" data-lucide="app-window" aria-hidden="true"></i>
+      <span>Agents&nbsp;&amp;&nbsp;Skills</span>
+    </a>
+    <nav class="nav__links" aria-label="Primary">
+      <a href="../index.html">Home</a>
+      <a class="nav__cta" href="03-progressive-disclosure.html">Next&nbsp;→</a>
+    </nav>
+  </div>
+</header>
+
+<div class="mpage"><div class="mlayout">
+  <aside class="side">
+    <div class="side__tocsec">
+      <div class="side__label">On this page</div>
+      <ul class="side__toc" id="sideToc"></ul>
+    </div>
+    <button class="side__coursetoggle" id="courseToggle" type="button" aria-expanded="false" aria-controls="sideMods">
+      <span class="side__label">Course</span>
+      <i data-lucide="menu" aria-hidden="true"></i>
+    </button>
+    <ul class="side__modnav" id="sideMods"></ul>
+  </aside>
+
+  <article class="content">
+    <header class="mhead">
+      <div class="mhead__tag"><b>Module 3</b> · Skills</div>
+      <h1>Your First Skill</h1>
+      <p class="mhead__sub">A skill is astonishingly simple: a folder with one Markdown file. Let's dissect that file, then build one live in the browser.</p>
+      <div class="mhead__facts"><span id="factMin">7 min read</span></div>
+    </header>
+
+    <!-- 2.1 -->
+    <section class="lesson" id="l-where" data-toc="What a skill is">
+      <p class="lesson__k">Lesson 3.1</p>
+      <h2>A folder and a file</h2>
+      <p>A skill is a directory containing a single required file, <code>SKILL.md</code>. That's the whole requirement. Where the directory lives decides who can use the skill:</p>
+      <ul>
+        <li><strong>Personal</strong>: <code>~/.claude/skills/&lt;name&gt;/</code>, available in all your projects.</li>
+        <li><strong>Project</strong>: <code>.claude/skills/&lt;name&gt;/</code>, checked into the repo<span class="infotip" data-infotip><button class="infotip__btn" type="button" aria-expanded="false" aria-label="Explain repo"><i data-lucide="info" aria-hidden="true"></i></button><span class="infotip__pop" role="tooltip"><b>Repo:</b> short for repository, meaning a project folder tracked by version-control software like Git.</span></span>, shared with your team.</li>
+        <li><strong>Plugin / enterprise</strong>: distributed or centrally managed.</li>
+      </ul>
+      <p>The name you'll care about most is the <strong>directory name</strong>, because that becomes the command you type. A folder called <code>design-guide/</code> gives you <code>/design-guide</code>. We'll see that mapping happen live in a moment.</p>
+    </section>
+
+    <!-- 2.2 walkthrough -->
+    <section class="lesson" id="l-anatomy" data-toc="Anatomy of a SKILL.md">
+      <p class="lesson__k">Lesson 3.2</p>
+      <h2>Anatomy of a SKILL.md</h2>
+      <p>Every <code>SKILL.md</code> has two parts: a small block of <strong>YAML frontmatter</strong><span class="infotip" data-infotip><button class="infotip__btn" type="button" aria-expanded="false" aria-label="Explain YAML frontmatter"><i data-lucide="info" aria-hidden="true"></i></button><span class="infotip__pop" role="tooltip"><b>YAML frontmatter:</b> a small structured block at the top of a Markdown file that stores settings like name and description.</span></span> (metadata) and a <strong>Markdown body</strong> (the actual instructions). Here's the first version of our running example. Tap any numbered line to see what it's doing.</p>
+
+      <div class="walk walk--skill-anatomy" data-walk>
+        <p class="walk__hint">↓ Tap the numbered lines. There are 6.</p>
+        <div class="code walk__code">
+          <div class="code__bar"><span></span><span></span><span></span></div>
+<pre><code><span class="ln" data-note="1"><span class="c-punct">---</span></span>
+<span class="ln" data-note="2"><span class="c-key">name</span><span class="c-punct">:</span> design-guide</span>
+<span class="ln" data-note="3"><span class="c-key">description</span><span class="c-punct">:</span> <span class="c-str">Apply the team's design system when building or</span></span>
+<span class="ln"><span class="c-str">  changing UI. Use when creating a component, page, or</span></span>
+<span class="ln"><span class="c-str">  screen, or reviewing a change for visual consistency.</span></span>
+<span class="ln"><span class="c-punct">---</span></span>
+<span class="ln"> </span>
+<span class="ln" data-note="4"># Design Guide</span>
+<span class="ln"> </span>
+<span class="ln">Apply the house design system so every screen looks like</span>
+<span class="ln">one product, not a patchwork.</span>
+<span class="ln"> </span>
+<span class="ln" data-note="5">## Steps</span>
+<span class="ln">1. Pull colors, type, and spacing from the design tokens.</span>
+<span class="ln">2. Compose from existing components before adding new ones.</span>
+<span class="ln">3. Check text on its background meets AA contrast.</span>
+<span class="ln"> </span>
+<span class="ln" data-note="6"><span class="c-com">Every color and size comes from a token; never a raw hex value.</span></span></code></pre>
+        </div>
+        <div class="walk__notes">
+          <div class="walk__note" data-note="1"><span class="b">1</span><div>The <b>frontmatter fences</b>. Everything between the two <code>---</code> lines is YAML metadata. This block is Tier 1: it's the <em>only</em> part loaded at startup so the agent can decide whether the skill is relevant.</div></div>
+          <div class="walk__note" data-note="2"><span class="b">2</span><div><b>name</b>: lowercase, digits and hyphens only. This (and the folder name) is what becomes the command: <code>/design-guide</code>.</div></div>
+          <div class="walk__note" data-note="3"><span class="b">3</span><div><b>description</b>: the single most important line in the file. It's how the agent decides to use the skill at all. Note it says <em>what it does</em> AND <em>when to use it</em>. Module 4 is devoted to getting this right.</div></div>
+          <div class="walk__note" data-note="4"><span class="b">4</span><div>The <b>body</b> begins after the closing fence. This is Tier 2: read only once the skill is judged relevant, so it doesn't cost anything until it's needed.</div></div>
+          <div class="walk__note" data-note="5"><span class="b">5</span><div>A simple <b>workflow</b>. Numbered steps give the agent a clear procedure to follow. Keep the body focused; it stays in context across turns once loaded.</div></div>
+          <div class="walk__note" data-note="6"><span class="b">6</span><div>A <b>guardrail</b>. One concrete constraint is worth more than a paragraph of vague guidance. We'll say much more about calibrating this in the advanced track.</div></div>
+        </div>
+      </div>
+
+      <div class="callout">
+        <div class="callout__ic"><i data-lucide="info" aria-hidden="true"></i></div>
+        <div>
+          <p>That's a complete, working skill. No configuration, no registration: dropping this folder in place is enough for the agent to discover it.</p>
+          <p>Different AI tools have their skills in differently named folders. For example claude uses <code>.claude/skills</code> whereas codex uses <code>.codex/skills</code>.  If you are unsure just ask the agent to create and save a skill and it will find the correct folder</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2.3 live editor -->
+    <section class="lesson" id="l-editor" data-toc="Build one live">
+      <p class="lesson__k">Lesson 3.3 · Interactive</p>
+      <h2>Build one live</h2>
+      <p>Here's the skeleton: a folder with an empty <code>SKILL.md</code> inside it. Fill in the frontmatter and body on the left, then <strong>name the folder</strong> to match the skill's <code>name</code>. The folder stays grey until they match; get it right and it turns green. Watch the right update in real time: the derived <code>/command</code>, the card the agent sees, and a live validity check.</p>
+
+      <div class="editor editor--dark-sim" data-editor>
+        <div class="editor__grid">
+          <div class="editor__pane editor__pane--in">
+            <div class="editor__head"><span>Your skill folder</span><span>name it</span></div>
+            <div class="ftree" data-tree>
+              <div class="ftree__row ftree__row--folder">
+                <i class="ftree__ic" data-lucide="folder" aria-hidden="true"></i>
+                <input class="ftree__folder" data-folder type="text" spellcheck="false" autocomplete="off" placeholder="name-this-folder" aria-label="Skill folder name" />
+                <span class="ftree__slash">/</span>
+                <span class="ftree__mark" data-tree-mark aria-hidden="true"></span>
+              </div>
+              <div class="ftree__row ftree__row--file">
+                <span class="ftree__branch">└</span>
+                <i class="ftree__ic" data-lucide="file" aria-hidden="true"></i>
+                <span class="ftree__file">SKILL.md</span>
+              </div>
+            </div>
+            <div class="editor__head editor__head--split"><span>SKILL.md</span><span>editable</span></div>
+            <textarea spellcheck="false">---
+name:
+description:
+---
+
+# Design Guide
+
+Apply the house design system so every screen looks like one product, not a patchwork.
+
+## Steps
+1. Pull colors, type, and spacing from the design tokens.
+2. Compose from existing components before adding new ones.
+3. Check text on its background meets AA contrast.</textarea>
+          </div>
+          <div class="editor__pane">
+            <div class="editor__head"><span>What the agent sees</span><span>live</span></div>
+            <div class="editor__out" data-out></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout">
+        <div class="callout__ic"><i data-lucide="arrow-up" aria-hidden="true"></i></div>
+        <div><p>Try this: set <code>name: design-guide</code> in the frontmatter, then type <code>design-guide</code> into the folder above. When they match, the folder turns green and the <code>/command</code> settles. Mismatch them (capitalize one, or misspell it) and watch the folder check go red.</p></div>
+      </div>
+
+      <div class="quiz quiz--dark quiz--command-question" data-answer="1" data-explain="The directory / name is what maps to the command, so styleguide becomes /styleguide.">
+        <p class="quiz__q">Your skill folder is named <code>styleguide/</code> but the frontmatter says <code>name: design-guide</code>. In Claude Code, what command does it create?</p>
+        <div class="quiz__opts">
+          <button data-opt data-explain="Not quite. Inside a normal project skill folder, the directory name drives the command.">/design-guide, because frontmatter wins</button>
+          <button data-opt data-explain="Correct: the directory name maps to the command, so it's /styleguide. Keep folder and name aligned to avoid confusion.">/styleguide, because the directory name maps to the command</button>
+          <button data-opt data-explain="Both do exist as identifiers, but only one becomes the command you type.">Both /styleguide and /design-guide work</button>
+        </div>
+        <div class="qexplain"></div>
+      </div>
+    </section>
+
+    <!-- 2.3b invoke in terminal -->
+    <section class="lesson" id="l-invoke" data-toc="See it invoked">
+      <p class="lesson__k">Lesson 3.4 · Interactive</p>
+      <h2>See it invoked</h2>
+      <p>You built the skill; now watch it run. Below is a scripted terminal session simulating an interaction with a claude agent: the agent starts, the request matches your <code>design-guide</code> skill by its <code>description</code>, and only then does it load the full <code>SKILL.md</code> body. Press run to type it out. (It's a playback, not a live shell — deterministic and offline by design.)</p>
+
+      <div class="term" data-term>
+        <div class="term__bar">
+          <span></span><span></span><span></span>
+          <button class="term__run" type="button" data-term-run>▶ Run it</button>
+        </div>
+        <div class="term__body"><span class="term__line term__line--cmd" data-cmd><span class="term__prompt">~/documents $</span> <span class="term__typed" data-term-typed>claude</span></span><span class="term__line term__line--out term__line--dim">Claude Code · 3 skills loaded (design-guide, git-workflow, jira)</span><span class="term__line term__line--cmd" data-cmd><span class="term__prompt term__prompt--chat">&gt;</span> <span class="term__typed" data-term-typed>Build a settings page for the dashboard.</span></span><span class="term__line term__line--out term__line--ok">⏺ Matched skill: <b>design-guide</b> — its description fits the request</span><span class="term__line term__line--out term__line--dim">  ⎿ Loaded SKILL.md body into context (only now, on match)</span><span class="term__line term__line--out">⏺ Pulling colors, type, and spacing from the design tokens…</span><span class="term__line term__line--out">⏺ Composing from existing components · checking AA contrast…</span><span class="term__line term__line--out term__line--ok">✓ SettingsPage created — on-brand, tokens only, first try.</span></div>
+      </div>
+
+      <div class="callout">
+        <div class="callout__ic"><i data-lucide="info" aria-hidden="true"></i></div>
+        <div><p>Notice the order: the skill is <em>matched</em> first (from its one-line description), and the body is loaded <em>after</em>. That timing is the whole point of the next module.</p></div>
+      </div>
+    </section>
+
+    <!-- 2.4 with vs without -->
+    <section class="lesson" id="l-compare" data-toc="With vs without the skill">
+      <p class="lesson__k">Lesson 3.5 · Interactive</p>
+      <h2>What the skill actually changes</h2>
+      <p>Same agent, same request: <em>“Build a settings page for the dashboard.”</em> The only difference is whether the <code>design-guide</code> skill exists. Press run and watch both agents work. Notice <strong>when</strong> the skilled agent pulls in its instructions: not at startup, but the moment the request matches; it gathers the context it needs, only when it needs it.</p>
+
+      <div class="vs" data-vs>
+        <div class="vs__prompt">
+          <span class="vs__promptlab">User</span>
+          <span class="vs__prompttxt">“Build a settings page for the dashboard.”</span>
+          <button class="vs__run" type="button" data-vs-run>▶ Run it</button>
+        </div>
+
+        <div class="vs__lanes">
+          <!-- WITHOUT -->
+          <div class="vs__lane vs__lane--no">
+            <div class="vs__lanehead"><span class="vs__dot"></span>Without the skill</div>
+            <div class="vs__ctx" data-ctx-no>
+              <span class="vs__ctxlab">In context at startup</span>
+              <div class="vs__ctxbars">
+                <span class="vs__ctxbar" style="--w:100%">General knowledge only</span>
+              </div>
+            </div>
+            <ol class="vs__steps">
+              <li class="vs__step" data-step="1"><b>Request arrives.</b> No house style on hand; the agent improvises from generic defaults.</li>
+              <li class="vs__step" data-step="2"><b>Asks you to fill the gaps.</b> “Which colors? What spacing? Should it match anything?”</li>
+              <li class="vs__step" data-step="3"><b>Guesses a look.</b> Hardcodes raw hex values and invents its own spacing scale.</li>
+              <li class="vs__step" data-step="4"><b>Off-brand output.</b> Looks nothing like the rest of the app; you send it back.</li>
+            </ol>
+            <div class="vs__verdict vs__verdict--no">Works, eventually, but it leans on you for the design rules and the result drifts screen to screen.</div>
+          </div>
+
+          <!-- WITH -->
+          <div class="vs__lane vs__lane--yes">
+            <div class="vs__lanehead"><span class="vs__dot"></span>With the <code>design-guide</code> skill</div>
+            <div class="vs__ctx" data-ctx-yes>
+              <span class="vs__ctxlab">In context at startup</span>
+              <div class="vs__ctxbars">
+                <span class="vs__ctxbar vs__ctxbar--t1" style="--w:70%">description (1 line · Tier&nbsp;1)</span>
+                <span class="vs__ctxbar vs__ctxbar--t2" data-ctx-load style="--w:70%">SKILL.md body, loaded on match</span>
+              </div>
+            </div>
+            <ol class="vs__steps">
+              <li class="vs__step" data-step="1"><b>Request arrives.</b> Only the one-line <code>description</code> is loaded, just enough to judge relevance.</li>
+              <li class="vs__step" data-step="2" data-ctx-trigger><b>Match → pull the guide.</b> The description fits, so the agent loads the full <code>SKILL.md</code> body <em>now</em>, dynamic context.</li>
+              <li class="vs__step" data-step="3"><b>Follows the guide.</b> Pulls colors and spacing from tokens, reuses existing components, checks AA contrast.</li>
+              <li class="vs__step" data-step="4"><b>On-brand output.</b> Looks like the rest of the app first try, no back-and-forth needed.</li>
+            </ol>
+            <div class="vs__verdict vs__verdict--yes">The design rules live in the skill, loaded only when the request matches: cheap at rest, reliable on demand.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout">
+        <div class="callout__ic"><i data-lucide="arrow-up" aria-hidden="true"></i></div>
+        <div><p>This is <strong>Dynamic Context</strong>, and it's the whole reason skills scale: the agent carries thousands of one-line descriptions cheaply, then pulls the full instructions into context only for the one skill a request actually needs. Module 3 goes deep on it.</p></div>
+      </div>
+    </section>
+
+    <section class="lesson" id="l-recap2" data-toc="Takeaways">
+      <p class="lesson__k">Recap</p>
+      <h2>Takeaways</h2>
+      <div class="callout callout--key">
+        <div class="callout__ic"><i data-lucide="check" aria-hidden="true"></i></div>
+        <div>
+          <span class="callout__lab">Takeaways</span>
+          <p><b>1.</b> A skill is a folder with a <code>SKILL.md</code>; its location decides its scope.<br />
+             <b>2.</b> The file is frontmatter (<code>name</code>, <code>description</code>) + a Markdown body of instructions.<br />
+             <b>3.</b> The directory / <code>name</code> becomes the <code>/command</code>; keep it kebab-case<span class="infotip" data-infotip><button class="infotip__btn" type="button" aria-expanded="false" aria-label="Define kebab-case"><i data-lucide="info" aria-hidden="true"></i></button><span class="infotip__pop" role="tooltip"><b>Kebab-case</b> means lowercase words joined with hyphens, like <code>design-guide</code> or <code>pdf-extractor</code>. No spaces, capitals, or underscores.</span></span>.<br />
+             <b>4.</b> The <code>description</code> is what the agent matches on; treat it as the most important line.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="mfoot">
+      <div class="complete" id="completeBox">
+        <div class="complete__txt"><h4>Built your first skill?</h4><p>Mark it done and move on to keeping skills cheap.</p></div>
+        <button class="btn" id="completeBtn" type="button">Mark module complete</button>
+      </div>
+      <nav class="pager" id="pager" aria-label="Module navigation"></nav>
+    </div>
+  </article>
+</div></div>
+
+<script src="../vendor/lenis.min.js"></script>
+<script src="../vendor/lucide.min.js"></script>
+<script src="../data/modules.js"></script>
+<script src="../assets/js/core.js"></script>
+<script src="../assets/js/module.js"></script>
+<script src="../assets/js/widgets.js"></script>
+</body>
+</html>

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Module 6 · Composition · Agents & Skills</title>
+<meta name="description" content="Skills, subagents, and hooks together, and the decision framework for which to reach for." />
+<link rel="stylesheet" href="../vendor/lenis.css" />
+<link rel="stylesheet" href="../assets/css/base.css" />
+<link rel="stylesheet" href="../assets/css/module.css" />
+</head>
+<body data-module="05-composition">
+<div class="progressbar"><i id="progressFill"></i></div>
+
+<header class="nav" id="nav">
+  <div class="nav__inner">
+    <a class="nav__brand" href="../index.html" aria-label="Agents and Skills home">
+      <i class="glyph" data-lucide="app-window" aria-hidden="true"></i>
+      <span>Agents&nbsp;&amp;&nbsp;Skills</span>
+    </a>
+    <nav class="nav__links" aria-label="Primary">
+      <a href="../index.html">Home</a>
+      <a class="nav__cta" href="07-plan-before-build.html">Next&nbsp;→</a>
+    </nav>
+  </div>
+</header>
+
+<div class="mpage"><div class="mlayout">
+  <aside class="side">
+    <div class="side__tocsec">
+      <div class="side__label">On this page</div>
+      <ul class="side__toc" id="sideToc"></ul>
+    </div>
+    <button class="side__coursetoggle" id="courseToggle" type="button" aria-expanded="false" aria-controls="sideMods">
+      <span class="side__label">Course</span>
+      <i data-lucide="menu" aria-hidden="true"></i>
+    </button>
+    <ul class="side__modnav" id="sideMods"></ul>
+  </aside>
+
+  <article class="content">
+    <header class="mhead">
+      <div class="mhead__tag"><b>Module 6</b> · Systems</div>
+      <h1>Composition</h1>
+      <p class="mhead__sub">The primitives get powerful when they work together. Here's how our little skill grows into a real system, and a decision tree for choosing the right piece every time.</p>
+      <div class="mhead__facts"><span id="factMin">9 min read</span></div>
+    </header>
+
+    <!-- 5.1 -->
+    <section class="lesson" id="l-compose" data-toc="Skills compose">
+      <p class="lesson__k">Lesson 6.1</p>
+      <h2>Composing with nested skills</h2>
+      <p>A skill can call another skill, just by referring to it in plain language. That's how you build orchestration without any special machinery: one skill sequences the work and hands specific steps to others.</p>
+
+      <div class="code">
+        <div class="code__bar"><span></span><span></span><span></span></div>
+<pre><code><span class="c-com">## Steps</span>
+1. Build the UI using the <span class="c-str">design-guide</span> skill.
+2. Get sign-off from the user before continuing.
+3. Commit and open a PR using the <span class="c-str">git</span> skill.</code></pre>
+      </div>
+      <p>Each referenced skill still loads by Dynamic Context; the orchestrator stays lean, and the detail lives in the skills it calls. Composition is just skills naming other skills.</p>
+    </section>
+
+    <!-- 5.2 -->
+    <section class="lesson" id="l-beyond" data-toc="Reaching past skills">
+      <p class="lesson__k">Lesson 6.2</p>
+      <h2>Reaching past skills</h2>
+      <p>Two situations call for something other than a skill. Watch our running example hit both.</p>
+
+      <h3>A subagent, for isolation</h3>
+      <p>To match the house style well, <code>design-guide</code> wants to survey every existing screen and component: hundreds of lines of markup and styles. Pulled into the main window, that's noise you'll never look at again. So it <strong>delegates to a subagent</strong>: the subagent reads the whole component library in its own context and returns just a tidy summary of what already exists. Your window stays clean; you can even route it to a cheaper model.</p>
+
+      <h3>A hook, for a guarantee</h3>
+      <p>The team's rule: <em>every</em> UI change must be checked against the guide; no one should be able to forget. A skill can't guarantee that; it's up to the model to invoke. A <strong>hook</strong> can: fire when a UI file changes and run the contrast/token check deterministically, every time. The harness enforces it, not the model.</p>
+
+      <div class="callout">
+        <div class="callout__ic"><i data-lucide="arrow-up" aria-hidden="true"></i></div>
+        <div><p>Same feature, four primitives: a <b>skill</b> holds the how-to, a <b>command</b> lets you run it on demand, a <b>subagent</b> isolates the noisy library survey, and a <b>hook</b> guarantees the check happens on every UI change. That's composition.</p></div>
+      </div>
+    </section>
+
+    <!-- 5.3 decision tree -->
+    <section class="lesson" id="l-tree" data-toc="Which primitive? (interactive)">
+      <p class="lesson__k">Lesson 6.3 · Interactive</p>
+      <h2>Which primitive?</h2>
+      <p>Here's the decision framework as a tool. Answer the questions for something you actually want to build; it walks you to the right primitive and tells you why.</p>
+
+      <div class="dtree" data-dtree></div>
+
+      <p class="walk__hint">The same four questions from Module 1, in the order that resolves fastest.</p>
+    </section>
+
+    <!-- 5.4 check + wrap -->
+    <section class="lesson" id="l-final" data-toc="Final check">
+      <p class="lesson__k">Check</p>
+      <h2>Final check</h2>
+
+      <div class="quiz quiz--dark quiz--command-question" data-answer="1" data-explain="A hook is the only primitive the harness enforces, so it's the way to guarantee something on every occurrence.">
+        <p class="quiz__q">"Every commit must be linted<span class="infotip" data-infotip><button class="infotip__btn" type="button" aria-expanded="false" aria-label="Explain linted"><i data-lucide="info" aria-hidden="true"></i></button><span class="infotip__pop" role="tooltip"><b>Linted:</b> checked automatically for code-style issues and common mistakes.</span></span>, no exceptions, even if the model doesn't think of it." Which primitive?</p>
+        <div class="quiz__opts">
+          <button data-opt data-explain="A skill is advice the model may skip, not a guarantee.">A lint skill the agent can call</button>
+          <button data-opt data-explain="Correct: a hook fires on the event and runs deterministically, every time.">A hook on the commit event</button>
+          <button data-opt data-explain="A subagent isolates work; it doesn't enforce an action on every commit.">A dedicated linting subagent</button>
+        </div>
+        <div class="qexplain"></div>
+      </div>
+
+      <div class="quiz quiz--dark" data-answer="0" data-explain="Reading a large, noisy corpus you won't revisit is the classic reason to isolate the work in a subagent's own window.">
+        <p class="quiz__q">Your skill needs to skim 300 files to find three relevant ones, then keep working with just those three. Best structure?</p>
+        <div class="quiz__opts">
+          <button data-opt data-explain="Correct: let a subagent do the noisy search and hand back only the three files, keeping your window clean.">Delegate the search to a subagent</button>
+          <button data-opt data-explain="Inlining 300 files' worth of reading floods the very budget we're protecting.">Read all 300 in the main skill</button>
+          <button data-opt data-explain="A hook fires on events; it isn't a search-isolation tool.">Put the search behind a hook</button>
+        </div>
+        <div class="qexplain"></div>
+      </div>
+
+      <div class="callout callout--key">
+        <div class="callout__ic"><i data-lucide="check" aria-hidden="true"></i></div>
+        <div>
+          <span class="callout__lab">Course takeaways</span>
+          <p><b>1.</b> Skills compose by naming other skills: orchestration with no special machinery.<br />
+             <b>2.</b> Reach for a subagent to isolate noisy work; a hook to guarantee something every time.<br />
+             <b>3.</b> Choose with four questions: guarantee? isolate? recurring? trigger yourself?<br />
+             <b>4.</b> Above all, spend the context budget deliberately.</p>
+        </div>
+      </div>
+
+      <p>You can build and compose the four primitives now. One piece is left: connecting your agent to systems outside the chat, CLIs and MCP servers, in <a href="06-reaching-out.html">Module 6</a>.</p>
+    </section>
+
+    <div class="mfoot">
+      <div class="complete" id="completeBox">
+        <div class="complete__txt"><h4>Composition, done.</h4><p>Mark it complete, then give your agent some reach in Module 6.</p></div>
+        <button class="btn" id="completeBtn" type="button">Mark module complete</button>
+      </div>
+      <nav class="pager" id="pager" aria-label="Module navigation"></nav>
+    </div>
+  </article>
+</div></div>
+
+<!-- Decision-tree data (page-specific) -->
+<script>
+window.DTREE = {
+  start: {
+    q: "Must it happen deterministically, every single time, whatever the model decides?",
+    opts: [
+      { label: "Yes, it has to be guaranteed", to: "resHook" },
+      { label: "No, it's fine for the model to decide when", to: "q2" }
+    ]
+  },
+  q2: {
+    q: "Would the task flood your context, or need its own tools / a cheaper model?",
+    opts: [
+      { label: "Yes, isolate it", to: "resSub" },
+      { label: "No, it fits in the main flow", to: "q3" }
+    ]
+  },
+  q3: {
+    q: "Is it recurring knowledge or a procedure you keep re-explaining?",
+    opts: [
+      { label: "Yes, I repeat this often", to: "q4" },
+      { label: "No, it's a one-off", to: "resNone" }
+    ]
+  },
+  q4: {
+    q: "Do you want to trigger it yourself by name, or let the agent choose when?",
+    opts: [
+      { label: "I'll trigger it myself", to: "resCmd" },
+      { label: "Let the agent decide", to: "resSkill" }
+    ]
+  },
+  resHook:  { result: "Hook",  why: "Only the harness-run hook can guarantee an action on an event, every time; the model can't forget or opt out." },
+  resSub:   { result: "Subagent", why: "A subagent gives the task its own context window, tools, and model, so noisy or specialized work never spends your main budget." },
+  resSkill: { result: "Skill", why: "Recurring knowledge the agent should reach for on its own is exactly what a skill is: captured once, loaded on demand." },
+  resCmd:   { result: "Skill · as a command", why: "It's still a skill; you just invoke it directly by name when you want it, instead of waiting for the agent to offer it." },
+  resNone:  { result: "Maybe nothing yet", why: "A true one-off rarely earns a permanent primitive. Just ask for it inline, and revisit if it starts to recur." }
+};
+</script>
+<script src="../vendor/lenis.min.js"></script>
+<script src="../vendor/lucide.min.js"></script>
+<script src="../data/modules.js"></script>
+<script src="../assets/js/core.js"></script>
+<script src="../assets/js/module.js"></script>
+<script src="../assets/js/widgets.js"></script>
+</body>
+</html>

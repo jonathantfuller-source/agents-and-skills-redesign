@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Module 9 · Course Review · Agents & Skills</title>
+<meta name="description" content="A 100% interactive capstone: match, sort, flip, and spot your way through the whole course, scoring as you go." />
+<link rel="stylesheet" href="../vendor/lenis.css" />
+<link rel="stylesheet" href="../assets/css/base.css" />
+<link rel="stylesheet" href="../assets/css/module.css" />
+</head>
+<body data-module="09-review">
+<div class="progressbar"><i id="progressFill"></i></div>
+
+<header class="nav" id="nav">
+  <div class="nav__inner">
+    <a class="nav__brand" href="../index.html" aria-label="Agents and Skills home">
+      <i class="glyph" data-lucide="app-window" aria-hidden="true"></i>
+      <span>Agents&nbsp;&amp;&nbsp;Skills</span>
+    </a>
+    <nav class="nav__links" aria-label="Primary">
+      <a href="../index.html">Home</a>
+      <a class="nav__cta" href="../index.html">Finish&nbsp;→</a>
+    </nav>
+  </div>
+</header>
+
+<div class="mpage"><div class="mlayout">
+  <aside class="side">
+    <div class="side__tocsec">
+      <div class="side__label">On this page</div>
+      <ul class="side__toc" id="sideToc"></ul>
+    </div>
+    <button class="side__coursetoggle" id="courseToggle" type="button" aria-expanded="false" aria-controls="sideMods">
+      <span class="side__label">Course</span>
+      <i data-lucide="menu" aria-hidden="true"></i>
+    </button>
+    <ul class="side__modnav" id="sideMods"></ul>
+  </aside>
+
+  <article class="content">
+    <header class="mhead">
+      <div class="mhead__tag"><b>Module 9</b> · Capstone</div>
+      <h1>Course Review</h1>
+      <p class="mhead__sub">No reading this time: just play. Six challenges pull together everything from "what is an agent?" to reaching out. Match, sort, flip, and spot your way through, and watch your score climb.</p>
+      <div class="mhead__facts">
+        <span id="factMin">10 min</span>
+      </div>
+    </header>
+
+    <!-- Challenge 1: matcher -->
+    <section class="lesson" id="l-match" data-toc="Match the terms">
+      <p class="lesson__k">Challenge 1 · Drag &amp; drop</p>
+      <h2>Match each term to its definition</h2>
+      <p>Drag a term onto the definition it belongs to, or, from the keyboard, focus a term, press <kbd>Enter</kbd> to pick it up, then <kbd>Enter</kbd> on a slot to drop it. Correct matches lock in green. Land all six to clear the challenge.</p>
+
+      <div class="match" data-match data-challenge="match">
+        <span class="match__banklab">Terms: drag one to its definition</span>
+        <div class="match__bank" data-match-bank></div>
+        <ul class="match__slots">
+          <li class="match__slot" data-accept="context-window">
+            <span class="match__def">The single space that holds everything the agent can see on the current turn.</span>
+            <span class="match__drop" data-match-drop><span class="chip" data-term="context-window">Context window</span></span>
+          </li>
+          <li class="match__slot" data-accept="skill">
+            <span class="match__def">Reusable instructions the agent loads only when a task actually calls for them.</span>
+            <span class="match__drop" data-match-drop><span class="chip" data-term="skill">Skill</span></span>
+          </li>
+          <li class="match__slot" data-accept="subagent">
+            <span class="match__def">A delegated worker with its own separate context window and tools.</span>
+            <span class="match__drop" data-match-drop><span class="chip" data-term="subagent">Subagent</span></span>
+          </li>
+          <li class="match__slot" data-accept="hook">
+            <span class="match__def">Deterministic code the harness runs on an event, every time, no skipping.</span>
+            <span class="match__drop" data-match-drop><span class="chip" data-term="hook">Hook</span></span>
+          </li>
+          <li class="match__slot" data-accept="disclosure">
+            <span class="match__def">Loading a skill in tiers so it stays cheap until the moment it's used.</span>
+            <span class="match__drop" data-match-drop><span class="chip" data-term="disclosure">Progressive disclosure</span></span>
+          </li>
+          <li class="match__slot" data-accept="mcp">
+            <span class="match__def">A standard connector that lets an agent reach external systems and data.</span>
+            <span class="match__drop" data-match-drop><span class="chip" data-term="mcp">MCP server</span></span>
+          </li>
+        </ul>
+        <p class="match__status" data-match-status></p>
+      </div>
+    </section>
+
+    <!-- Challenge 2: sequence -->
+    <section class="lesson" id="l-seq" data-toc="Rebuild the loop">
+      <p class="lesson__k">Challenge 2 · Sort into order</p>
+      <h2>Rebuild the agent loop</h2>
+      <p>The steps below are scrambled. Put them back into the order an agent actually runs (drag the rows, or use the ▲▼ buttons), then press <b>Check order</b>. This is the loop from Module 1.</p>
+
+      <div class="seq" data-seq data-challenge="seq">
+        <ol class="seq__list" data-seq-list>
+          <li class="seq__item" data-order="1"><span>The goal arrives in plain language: what "done" looks like, not how to do it.</span></li>
+          <li class="seq__item" data-order="2"><span>The model reasons about the single next step to take.</span></li>
+          <li class="seq__item" data-order="3"><span>It acts: calls one tool (read a file, run a command…).</span></li>
+          <li class="seq__item" data-order="4"><span>It observes the result that comes back into context.</span></li>
+          <li class="seq__item" data-order="5"><span>It loops back to reason again, or replies once the goal is met.</span></li>
+        </ol>
+        <div class="seq__actions">
+          <button type="button" data-seq-check>Check order</button>
+          <button type="button" data-seq-shuffle>Shuffle</button>
+        </div>
+        <p class="seq__status" data-seq-status></p>
+      </div>
+    </section>
+
+    <!-- Challenge 3: flip cards -->
+    <section class="lesson" id="l-flip" data-toc="Flashcards">
+      <p class="lesson__k">Challenge 3 · Flashcards</p>
+      <h2>Flip every card</h2>
+      <p>Read the term, guess the meaning, then click to flip and check yourself. Flip all six to clear the challenge.</p>
+
+      <div class="flip" data-flip data-challenge="flip">
+        <button class="flip__card" data-flip-card>
+          <span class="flip__face flip__front">Description</span>
+          <span class="flip__face flip__back">The one line that decides <b>when</b> the agent reaches for a skill: its trigger.</span>
+        </button>
+        <button class="flip__card" data-flip-card>
+          <span class="flip__face flip__front">Slash command</span>
+          <span class="flip__face flip__back">A skill you fire by name, instead of waiting for the agent to pick it.</span>
+        </button>
+        <button class="flip__card" data-flip-card>
+          <span class="flip__face flip__front">Context budget</span>
+          <span class="flip__face flip__back">Finite attention that everything you add to the agent competes for.</span>
+        </button>
+        <button class="flip__card" data-flip-card>
+          <span class="flip__face flip__front">Non-determinism</span>
+          <span class="flip__face flip__back">The same prompt can take a different valid path: you steer, you don't script.</span>
+        </button>
+        <button class="flip__card" data-flip-card>
+          <span class="flip__face flip__front">Plan first</span>
+          <span class="flip__face flip__back">Propose the approach in cheap prose before writing expensive code.</span>
+        </button>
+        <button class="flip__card" data-flip-card>
+          <span class="flip__face flip__front">Least privilege</span>
+          <span class="flip__face flip__back">Grant the narrowest tool access that still gets the job done.</span>
+        </button>
+        <p class="flip__hint">Tip: the back of each card is a definition you'll recognize from the course.</p>
+      </div>
+    </section>
+
+    <!-- Challenge 4: spot the problems (drill) -->
+    <section class="lesson" id="l-spot" data-toc="Spot the problems">
+      <p class="lesson__k">Challenge 4 · Spot the problems</p>
+      <h2>Four things wrong with this setup</h2>
+      <p>Here's an agent set up by someone who skipped the course. Click each part you think is a mistake; there are <b>four</b>. Each reveals which lesson it breaks.</p>
+
+      <div class="drill" data-drill data-challenge="spot">
+        <div class="drill__frame">
+          <div class="drill__bar"><span></span><span></span><span></span><span class="drill__name">agent-setup.yaml</span></div>
+<pre class="drill__code"><code># tools
+shell: <span class="flaw" data-flaw="1">allow everything, auto-approve (incl. rm -rf)</span>
+
+# context
+startup: <span class="flaw" data-flaw="2">paste the entire 900-line design guide up front</span>
+
+# skills
+design-guide:
+  description: <span class="flaw" data-flaw="3">"I help make the UI look nice"</span>
+
+# task
+run: <span class="flaw" data-flaw="4">"migrate all 40 data models" → start editing immediately</span></code></pre>
+        </div>
+        <div class="drill__prompt">
+          <span>Click the four mistakes.</span>
+          <span class="drill__score"></span>
+        </div>
+        <div class="drill__found">
+          <div class="dfind" data-flaw="1"><span class="n">1</span><div><b>Reckless access.</b> Auto-approving a full shell (including <code>rm -rf</code>) hands the agent maximum blast radius. Grant least privilege, and keep a human in the loop for anything destructive. <em>(Module 1)</em></div></div>
+          <div class="dfind" data-flaw="2"><span class="n">2</span><div><b>Blown context budget.</b> Pasting 900 lines up front spends the window every single turn. Put it in a skill and let progressive disclosure load it only on match. <em>(Modules 2 &amp; 4)</em></div></div>
+          <div class="dfind" data-flaw="3"><span class="n">3</span><div><b>Description that won't fire.</b> Vague and first-person: the agent has nothing to match on and it reads as chatter. Say what it does and when to use it, in third person. <em>(Module 5)</em></div></div>
+          <div class="dfind" data-flaw="4"><span class="n">4</span><div><b>No plan.</b> A 40-model migration is exactly the high-blast-radius work that should be proposed and reviewed before a single edit. <em>(Module 7)</em></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Challenge 5 & 6: final checks -->
+    <section class="lesson" id="l-checks" data-toc="Final checks">
+      <p class="lesson__k">Challenges 5 &amp; 6 · Final checks</p>
+      <h2>Two to finish</h2>
+      <p>Answer both correctly to complete the capstone.</p>
+
+      <div class="quiz quiz--dark" data-challenge="q1" data-answer="0" data-explain="Recurring knowledge you keep re-pasting is the textbook case for a skill: capture it once.">
+        <p class="quiz__q">Every release you re-paste the same 40-line deploy checklist. Which primitive fixes this?</p>
+        <div class="quiz__opts">
+          <button data-opt data-explain="Correct: a skill stores the checklist once and loads it when a deploy comes up.">A skill</button>
+          <button data-opt data-explain="A subagent isolates context; the problem here is repetition, not noise.">A subagent</button>
+          <button data-opt data-explain="A hook guarantees an event action; it doesn't hold reusable knowledge.">A hook</button>
+        </div>
+        <div class="qexplain"></div>
+      </div>
+
+      <div class="quiz quiz--dark quiz--command-question" data-challenge="q2" data-answer="2" data-explain="'Every commit, no exceptions' is a guarantee: only a hook, run by the harness, enforces it deterministically.">
+        <p class="quiz__q">A formatter must run on <em>every</em> commit, with no exceptions, even if the agent forgets. Which primitive?</p>
+        <div class="quiz__opts">
+          <button data-opt data-explain="A skill is advice the model may or may not follow, not a guarantee.">A skill</button>
+          <button data-opt data-explain="A subagent isolates work but doesn't enforce a rule on every commit.">A subagent</button>
+          <button data-opt data-explain="Correct: a hook fires on the event every time, because the harness runs it, not the model.">A hook</button>
+        </div>
+        <div class="qexplain"></div>
+      </div>
+    </section>
+
+    <div class="mfoot">
+      <div class="complete" id="completeBox">
+        <div class="complete__txt">
+          <h4>Finished the course?</h4>
+          <p>Mark it done to complete your progress across all nine modules.</p>
+        </div>
+        <button class="btn" id="completeBtn" type="button">Mark module complete</button>
+      </div>
+      <nav class="pager" id="pager" aria-label="Module navigation"></nav>
+    </div>
+  </article>
+</div></div>
+
+<script src="../vendor/lenis.min.js"></script>
+<script src="../vendor/lucide.min.js"></script>
+<script src="../data/modules.js"></script>
+<script src="../assets/js/core.js"></script>
+<script src="../assets/js/module.js"></script>
+<script src="../assets/js/widgets.js"></script>
+</body>
+</html>
